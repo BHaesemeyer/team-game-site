@@ -58,8 +58,6 @@ function App() {
     disconnect();
     setNotice("");
     setConnecting(true);
-    setCode(lobbyCode);
-    history.replaceState(null, "", `/${lobbyCode}`);
     connection.current = connect(lobbyCode, {
       joinMessage: () => ({ type: "join", token: storage.get(tokenKey(lobbyCode)), ...profile }),
       onStatus: setOnline,
@@ -67,6 +65,8 @@ function App() {
         if (message.type === "welcome") {
           storage.set(tokenKey(lobbyCode), message.token);
           setMe(message.playerId);
+          setCode(lobbyCode);
+          history.replaceState(null, "", `/${lobbyCode}`);
         } else if (message.type === "state") {
           setClockOffset(message.now - Date.now());
           setLobby(message.lobby);
@@ -127,10 +127,12 @@ function App() {
 }
 
 function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
+  const [gameId, setGameId] = useState(() => gameById(storage.get("game"))?.id ?? GAMES[0].id);
   const [name, setName] = useState(storage.get("name") ?? "");
-  const [avatar, setAvatar] = useState(
-    () => storage.get("avatar") ?? AVATARS[Math.floor(Math.random() * AVATARS.length)],
-  );
+  const [avatar, setAvatar] = useState(() => {
+    const saved = storage.get("avatar");
+    return AVATARS.includes(saved) ? saved : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  });
   const [typedCode, setTypedCode] = useState("");
   const [busy, setBusy] = useState(false);
   const waiting = busy || connecting;
@@ -155,7 +157,12 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
   };
 
   const create = () => withProfile(async (profile) => {
-    const response = await fetch("/api/lobbies", { method: "POST" });
+    storage.set("game", gameId);
+    const response = await fetch("/api/lobbies", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game: gameId }),
+    });
     if (!response.ok) throw new Error(`Create failed: ${response.status}`);
     onEnter((await response.json()).code, profile);
   });
@@ -172,16 +179,16 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
 
   return html`
     <main class="home">
-      <div class="masthead">
-        <h1>Group Think</h1>
-        <p>Say what everyone else will say. Match the crowd to score.</p>
-      </div>
-      <div class="card">
+      ${code
+        ? html`<${Invitation} key=${code} code=${code} />`
+        : html`<${GamePicker} gameId=${gameId} onPick=${setGameId} />`}
+      <section class="card">
+        <h2>Set up your player</h2>
         <label for="name">Your name</label>
         <div class="name-row">
           <${Avatar} avatar=${avatar} size="big" />
           <input id="name" maxlength="16" autocomplete="nickname" value=${name}
-            onInput=${(e) => setName(e.target.value)} />
+            onInput=${(e) => { setName(e.target.value); if (notice) onNotice(""); }} />
         </div>
         <fieldset class="avatars">
           <legend>Your avatar</legend>
@@ -198,20 +205,60 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
               <button class="primary wide" disabled=${waiting} onClick=${() => join(code)}>
                 ${waiting ? "Joining…" : `Join lobby ${code}`}
               </button>
-              <button class="quiet wide" onClick=${onForgetCode}>Use a different code</button>
+              <button class="quiet wide" onClick=${onForgetCode}>Choose a game instead</button>
             `
           : html`
+              <button class="primary wide" disabled=${waiting} onClick=${create}>
+                Create a ${gameById(gameId).name} lobby
+              </button>
               <form class="code-row" onSubmit=${(e) => { e.preventDefault(); if (typedCode.length === 4) join(typedCode); }}>
-                <label for="code">Lobby code</label>
+                <label for="code">Or join a lobby with its code</label>
                 <input id="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck=${false}
-                  value=${typedCode} maxlength="4"
+                  aria-describedby="code-hint" value=${typedCode} maxlength="4"
                   onInput=${(e) => { const next = cleanCode(e.target.value); e.target.value = next; setTypedCode(next); }} />
-                <button class="primary" disabled=${waiting || typedCode.length !== 4}>Join</button>
+                <button class="secondary" disabled=${waiting || typedCode.length !== 4}>Join</button>
+                <p id="code-hint" class="hint">You'll play whichever game that lobby is for.</p>
               </form>
-              <button class="secondary wide" disabled=${waiting} onClick=${create}>Create a new lobby</button>
             `}
-      </div>
+      </section>
     </main>
+  `;
+}
+
+function GamePicker({ gameId, onPick }) {
+  return html`
+    <fieldset class="games">
+      <legend><h1>Pick a game</h1></legend>
+      ${GAMES.map((game) => html`
+        <label key=${game.id}>
+          <input type="radio" name="game" checked=${game.id === gameId} onChange=${() => onPick(game.id)} />
+          <span class="game">
+            <span class="game-name">${game.name}</span>
+            <span>${game.pitch}</span>
+            <span class="game-players">${game.players}</span>
+          </span>
+        </label>
+      `)}
+    </fieldset>
+  `;
+}
+
+/** Shown in place of the games to someone who opened an invite link, since the lobby already has one. */
+function Invitation({ code }) {
+  const [game, setGame] = useState(null);
+  useEffect(() => {
+    // Joining reports a lobby that's gone or a lost connection, so a failure here only hides the name.
+    fetch(`/api/lobbies/${code}`)
+      .then((response) => response.json())
+      .then((lobby) => setGame(gameById(lobby.game) ?? null))
+      .catch(() => {});
+  }, []);
+  return html`
+    <div class="masthead">
+      <p>You're invited to lobby <strong>${code}</strong></p>
+      <h1>${game?.name ?? "Join in"}</h1>
+      ${game && html`<p>${game.pitch}</p>`}
+    </div>
   `;
 }
 

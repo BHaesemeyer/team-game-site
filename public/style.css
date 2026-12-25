@@ -99,8 +99,22 @@ input:disabled, select:disabled { opacity: 1; color: var(--mint); }
   align-content: center;
 }
 .masthead h1 { font-size: clamp(3.5rem, 15vw, 7.5rem); line-height: 0.85; letter-spacing: -0.04em; color: var(--yellow); }
-.masthead p { max-width: 24rem; margin-top: 1.25rem; font-size: 1.25rem; }
-.card { display: grid; gap: 0.9rem; }
+.masthead p { max-width: 24rem; font-size: 1.25rem; }
+.masthead h1 { margin: 1rem 0 1.25rem; }
+.games { display: grid; gap: 0.75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.games legend { padding: 0; margin-bottom: 1.25rem; }
+.games h1 { font-size: clamp(2.75rem, 10vw, 4.5rem); letter-spacing: -0.03em; }
+.games label { position: relative; cursor: pointer; }
+.games input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.game { display: grid; gap: 0.35rem; padding: 1.1rem 1.25rem 1.2rem; border: 2px solid var(--line); border-radius: 1.1rem; }
+.game-name { color: #fff; font-size: 2rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.game-players { color: var(--muted); font-size: 0.9375rem; }
+.games label:hover .game { border-color: var(--mint); }
+.games input:checked + .game { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.games input:checked + .game > span { color: inherit; }
+.games input:focus-visible + .game { outline: 3px solid #fff; outline-offset: 2px; }
+.card { display: grid; gap: 0.9rem; min-width: 0; }
+.card h2 { margin: 0; }
 .name-row { display: flex; gap: 0.75rem; align-items: center; }
 .avatars { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.25rem; }
 .avatars legend { padding: 0; margin-bottom: 0.4rem; }
@@ -112,11 +126,14 @@ input:disabled, select:disabled { opacity: 1; color: var(--mint); }
 .avatars input:focus-visible + span { outline: 3px solid #fff; }
 .notice { padding: 0.7rem 0.9rem; border-radius: 0.75rem; background: var(--coral); color: var(--ink); }
 .code-row { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 0.6rem; }
-.code-row label { grid-column: 1 / -1; }
+.code-row { margin-top: 0.6rem; }
+.code-row label, .code-row .hint { grid-column: 1 / -1; }
+.code-row .hint { font-size: 0.9375rem; }
 input.code:not([type="radio"]) { font-weight: 800; font-size: 1.375rem; letter-spacing: 0.2em; text-transform: uppercase; }
 
 @media (min-width: 52rem) {
-  .home { grid-template-columns: 1.1fr 1fr; align-items: center; gap: 4rem; }
+  .home { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 4rem; }
+  .masthead { align-self: center; }
 }
 
 /* Lobby and game frame */
