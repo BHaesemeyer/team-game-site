@@ -47,6 +47,10 @@ After that, each push to `main` deploys the site. A deploy briefly disconnects p
 
 The site is served at `dungeonsanddegenerates.com`. The domain is set under `routes` in `wrangler.jsonc`, and it must be active in the same Cloudflare account as the Worker. Cloudflare creates the DNS records and certificate when it deploys.
 
+### Try changes on dev first
+
+The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-subdomain>.workers.dev`, with its own lobbies. To turn this on, open the Worker in the Cloudflare dashboard, go to **Settings** > **Build** > **Branch control**, and check **Enable Preview Builds**. The preview command is `npx wrangler preview`.
+
 ## How it's built
 
 | Path | What it does |
