@@ -33,6 +33,10 @@ To play against yourself, use different browsers or a private window. Tabs in on
 
 After that, each push to `main` deploys the site. A deploy briefly disconnects players, and their pages reconnect on their own.
 
+### Custom domain
+
+The site is served at `dungeonsanddegenerates.com`. The domain is set under `routes` in `wrangler.jsonc`, and it must be active in the same Cloudflare account as the Worker. Cloudflare creates the DNS records and certificate when it deploys.
+
 ## How it's built
 
 | Path | What it does |
