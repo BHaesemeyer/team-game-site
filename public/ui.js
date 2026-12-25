@@ -1,4 +1,4 @@
-import { html } from "./vendor/preact-htm.js";
+import { html, useState } from "./vendor/preact-htm.js";
 import { AVATARS } from "./avatars.js";
 
 const DISC_COLORS = ["#ffc93c", "#ff9b85", "#9be3c4", "#a9c9ff", "#e3b8f5", "#ffd9a0"];
@@ -19,5 +19,24 @@ export function Person({ player, me, host, children }) {
       ${!player.connected && html`<span class="tag">Away</span>`}
       ${children}
     </span>
+  `;
+}
+
+/** A whole number with − and + buttons. `unit` names what it counts, for screen readers. */
+export function NumberSetting({ id, unit, value, min, max, disabled, onChange }) {
+  const [draft, setDraft] = useState(null);
+  const commit = () => {
+    const n = Math.round(Number(draft));
+    if (draft !== null && draft !== "" && Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
+    setDraft(null);
+  };
+  return html`
+    <div class="stepper">
+      <button aria-label=${`Fewer ${unit}`} disabled=${disabled || value <= min} onClick=${() => onChange(value - 1)}>−</button>
+      <input id=${id} inputmode="numeric" disabled=${disabled} value=${draft ?? value}
+        onInput=${(e) => setDraft(e.target.value)} onBlur=${commit}
+        onKeyDown=${(e) => e.key === "Enter" && e.target.blur()} />
+      <button aria-label=${`More ${unit}`} disabled=${disabled || value >= max} onClick=${() => onChange(value + 1)}>+</button>
+    </div>
   `;
 }

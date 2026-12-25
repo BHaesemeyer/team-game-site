@@ -41,10 +41,13 @@ After that, each push to `main` deploys the site. A deploy briefly disconnects p
 | `src/lobby.ts` | One Durable Object per lobby: players, host, reconnects and saving |
 | `src/games/group-think.ts` | The rules of Group Think, with no networking |
 | `src/games/group-think-prompts.ts` | The prompts. Add or remove lines freely. |
+| `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
+| `public/games.js` | The games on the start page: id, name and description |
+| `public/screens.js` | The play screen and settings form for each game id |
 | `public/` | The page itself. It has no build step. |
 
-To add a second game, write it against `Game` in `src/games/types.ts`, add a screen for it in `public/`, and let the lobby choose between the two. The lobby currently always starts Group Think.
+To add a game, pick an id such as `werewolf` and add it in three places: its rules (written against `Game` in `src/games/types.ts`) in `src/games/index.ts`, its description in `public/games.js`, and its screens in `public/screens.js`. The start page, the lobby and the invite links pick it up from there. A lobby keeps the game it was created with.
 
 A lobby is deleted an hour after the last player leaves. There are no accounts.
 
