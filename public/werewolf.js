@@ -289,7 +289,7 @@ function GameOver({ game, seats, me, isHost, nameOf, send }) {
         : html`<p class="hint">The host can start another game.</p>`}
       <section>
         <h2>Who was who</h2>
-        <${Village} seats=${[...seats].sort((a, b) => (b.role === "werewolf") - (a.role === "werewolf"))} me=${me} />
+        <${Village} seats=${[...seats].sort((a, b) => (b.role === "werewolf") - (a.role === "werewolf"))} me=${me} showMine />
       </section>
     </main>
   `;
@@ -318,8 +318,11 @@ function Confirm({ selected, saved, label, onConfirm }) {
   `;
 }
 
-/** Everyone in the game. Players that `selectable` allows become buttons. */
-function Village({ seats, me, selected = null, selectable = () => false, onSelect, note = () => "" }) {
+/**
+ * Everyone in the game. Players that `selectable` allows become buttons.
+ * Your own role stays off the screen while you're in, unless `showMine` is set.
+ */
+function Village({ seats, me, selected = null, selectable = () => false, onSelect, showMine, note = () => "" }) {
   return html`
     <ul class="village">
       ${seats.map((s) => {
@@ -330,7 +333,7 @@ function Village({ seats, me, selected = null, selectable = () => false, onSelec
           <${Avatar} avatar=${s.avatar} size="big" />
           <span class="seat-name">${s.name}</span>
           ${status && html`<span class="seat-note">${status}</span>`}
-          ${role && s.id !== me && html`<span class="seat-role ${s.role}">${role.icon} ${role.name}</span>`}
+          ${role && (s.id !== me || !s.alive || showMine) && html`<span class="seat-role ${s.role}">${role.icon} ${role.name}</span>`}
           ${extra && html`<span class="seat-want">${extra}</span>`}
         `;
         const cls = `seat ${s.alive ? "" : "out"} ${s.id === selected ? "picked" : ""}`;
@@ -414,7 +417,7 @@ function MyRole({ game, seats, me, nameOf }) {
   const pack = seats.filter((s) => s.role === "werewolf" && s.id !== me);
   return html`
     <section class="my-role">
-      <button class="quiet small" aria-expanded=${open} onClick=${() => setOpen(!open)}>${open ? "Hide my role" : "Show my role"}</button>
+      <button class="quiet small" aria-expanded=${open} onClick=${() => setOpen(!open)}>${open ? "Hide my role and notes" : "Show my role and notes"}</button>
       ${open && html`
         <p>${role.icon} You're ${role.name === "Werewolf" || role.name === "Villager" ? "a" : "the"} <strong>${role.name.toLowerCase()}</strong>.
           ${game.me.role === "werewolf" && pack.length > 0 && ` Your pack: ${list(pack.map((s) => s.name))}.`}</p>
