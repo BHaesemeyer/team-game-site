@@ -49,7 +49,7 @@ The site is served at `dungeonsanddegenerates.com`. The domain is set under `rou
 
 ### Try changes on dev first
 
-The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-subdomain>.workers.dev`, with its own lobbies. To turn this on, open the Worker in the Cloudflare dashboard, go to **Settings** > **Build** > **Branch control**, and check **Enable Preview Builds**. The preview command is `npx wrangler preview`.
+The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-subdomain>.workers.dev`, with its own lobbies. Other branches get one too, under their own name. Anyone with the link can open it. To turn this on, open the Worker in the Cloudflare dashboard, go to **Settings** > **Build** > **Branch control**, and check **Enable Preview Builds**. The preview command is `npx wrangler preview`.
 
 ## How it's built
 
