@@ -1,5 +1,5 @@
-import { html, useEffect, useRef, useState } from "./vendor/preact-htm.js";
-import { Avatar, NumberSetting, Person } from "./ui.js";
+import { html, useRef, useState } from "./vendor/preact-htm.js";
+import { Avatar, NumberSetting, Person, useCountdown } from "./ui.js";
 
 const MAX_ANSWER_LENGTH = 60;
 const TIMER_CHOICES = [0, 15, 30, 45, 60, 90, 120];
@@ -207,28 +207,4 @@ function Scores({ game, lobby, me }) {
       </ol>
     </section>
   `;
-}
-
-/** Whole seconds until `deadline` on the server's clock, or null when there is no timer. */
-function useCountdown(deadline, clockOffset, onZero) {
-  const [, redraw] = useState(0);
-  const callback = useRef();
-  callback.current = onZero;
-  const offset = useRef();
-  offset.current = clockOffset;
-
-  useEffect(() => {
-    if (deadline === null) return;
-    const timer = setInterval(() => {
-      redraw((n) => n + 1);
-      if (Date.now() + offset.current >= deadline) {
-        clearInterval(timer);
-        callback.current();
-      }
-    }, 200);
-    return () => clearInterval(timer);
-  }, [deadline]);
-
-  if (deadline === null) return null;
-  return Math.max(0, Math.ceil((deadline - Date.now() - clockOffset) / 1000));
 }

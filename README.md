@@ -11,6 +11,16 @@ Everyone sees the same prompt and writes the answer they think most people will 
 - If several people reach the target in the same round, the highest score wins, and ties share the win.
 - The host sets the points to win (1 to 50) and an optional answer timer.
 
+## Werewolf
+
+A few players are secretly werewolves. Each night they choose someone to attack, and each day the village talks it over and votes someone out. The village wins when every werewolf is out. The werewolves win once they are at least half of those left. The site deals the roles and runs the nights and votes, and the talking happens in the room or on your call.
+
+- It needs at least 4 players. The seer checks one player a night, and the doctor guards one, but not the same one twice in a row.
+- Everyone taps something at night, so nobody can tell who has a secret role.
+- Votes stay hidden until they're all in. A tie sends nobody out.
+- Players who are out see every role. Anyone who joins mid-game watches until the next one.
+- The host sets the number of werewolves, which roles are in, whether roles are shown when someone is out, and the timers.
+
 ## Run it locally
 
 Needs Node 22 or later.
@@ -41,6 +51,8 @@ After that, each push to `main` deploys the site. A deploy briefly disconnects p
 | `src/lobby.ts` | One Durable Object per lobby: players, host, reconnects and saving |
 | `src/games/group-think.ts` | The rules of Group Think, with no networking |
 | `src/games/group-think-prompts.ts` | The prompts. Add or remove lines freely. |
+| `src/games/werewolf.ts` | The rules of Werewolf |
+| `public/werewolf-roles.js` | How many of each role a group gets |
 | `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
 | `public/games.js` | The games on the start page: id, name and description |

@@ -1,4 +1,4 @@
-import { html, useState } from "./vendor/preact-htm.js";
+import { html, useEffect, useRef, useState } from "./vendor/preact-htm.js";
 import { AVATARS } from "./avatars.js";
 
 const DISC_COLORS = ["#ffc93c", "#ff9b85", "#9be3c4", "#a9c9ff", "#e3b8f5", "#ffd9a0"];
@@ -39,4 +39,28 @@ export function NumberSetting({ id, unit, value, min, max, disabled, onChange })
       <button aria-label=${`More ${unit}`} disabled=${disabled || value >= max} onClick=${() => onChange(value + 1)}>+</button>
     </div>
   `;
+}
+
+/** Whole seconds until `deadline` on the server's clock, or null when there is no timer. */
+export function useCountdown(deadline, clockOffset, onZero) {
+  const [, redraw] = useState(0);
+  const callback = useRef();
+  callback.current = onZero;
+  const offset = useRef();
+  offset.current = clockOffset;
+
+  useEffect(() => {
+    if (deadline === null) return;
+    const timer = setInterval(() => {
+      redraw((n) => n + 1);
+      if (Date.now() + offset.current >= deadline) {
+        clearInterval(timer);
+        callback.current();
+      }
+    }, 200);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  if (deadline === null) return null;
+  return Math.max(0, Math.ceil((deadline - Date.now() - clockOffset) / 1000));
 }

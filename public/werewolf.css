@@ -1,0 +1,78 @@
+/* Night turns the whole page from the site's green to indigo. */
+body { transition: background-color 0.8s; }
+body:has(.night) {
+  --deep: #1c1b45;
+  --deeper: #12112f;
+  --line: #45438a;
+  --mint: #dcdcfa;
+  --muted: #b3b1e0;
+}
+.night { color: var(--mint); }
+
+/* Settings */
+.check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; }
+.settings .check input:not([type="radio"]) { flex: none; width: 1.4rem; height: 1.4rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--yellow); }
+.check input:not([type="radio"]):focus-visible { outline: 3px solid #fff; }
+
+/* Your card */
+.role-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  width: min(100%, 20rem);
+  min-height: 22rem;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--mint);
+  color: var(--ink);
+  text-align: center;
+}
+.role-card h2 { margin: 0; font-size: 2.25rem; color: var(--ink); }
+.role-card strong { color: var(--ink); }
+.role-card.facedown { background: var(--deeper); color: var(--mint); border: 3px solid var(--line); font-weight: 500; }
+.role-card.facedown:hover { border-color: var(--yellow); }
+.role-icon { font-size: 5rem; line-height: 1; }
+.role-cta { font-size: 1.5rem; font-weight: 800; color: #fff; }
+
+/* Everyone in the game */
+.village { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.6rem; }
+.village li { display: grid; }
+.seat {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.8rem 0.4rem;
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+button.seat { background: var(--deeper); color: var(--mint); font-weight: 500; }
+button.seat:hover { border-color: var(--line); }
+.seat.picked, button.seat.picked:hover { border-color: var(--yellow); }
+.seat-name { max-width: 100%; color: #fff; font-weight: 700; line-height: 1.15; }
+.seat-note { font-size: 0.875rem; color: var(--muted); }
+.seat-role { font-size: 0.9375rem; font-weight: 700; }
+.seat-role.werewolf { color: var(--coral); }
+.seat-want { padding: 0.1rem 0.5rem; border-radius: 0.5rem; background: var(--coral); color: var(--ink); font-size: 0.875rem; font-weight: 700; }
+.seat.out .avatar { filter: grayscale(1); opacity: 0.45; }
+.seat.out .seat-name { color: var(--muted); text-decoration: line-through; }
+
+.nobody { justify-self: start; border: 3px solid transparent; background: var(--deeper); color: var(--mint); }
+.nobody:hover { border-color: var(--line); }
+.nobody[aria-pressed="true"] { border-color: var(--yellow); color: #fff; }
+
+.vision { padding: 0.8rem 1.1rem; border-radius: 1rem; background: var(--mint); color: var(--ink); font-size: 1.25rem; }
+.vision strong { color: inherit; }
+.vision.bad { background: var(--coral); }
+
+/* The count */
+.votes { display: grid; gap: 0.75rem; }
+.votes li { display: grid; grid-template-columns: 3rem 1fr; gap: 0.9rem; align-items: center; overflow-wrap: anywhere; }
+.votes .count { display: grid; place-items: center; height: 3rem; border-radius: 0.9rem; background: var(--deeper); font-size: 1.5rem; }
+.votes .top .count { background: var(--yellow); color: var(--ink); }
+.my-role { display: grid; gap: 0.5rem; justify-items: start; }
+.my-role > button { padding-left: 0; }

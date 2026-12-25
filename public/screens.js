@@ -1,4 +1,5 @@
 import { GroupThink, GroupThinkSettings } from "./group-think.js";
+import { Werewolf, WerewolfSettings } from "./werewolf.js";
 
 /**
  * What each game in games.js shows, by id.
@@ -6,4 +7,5 @@ import { GroupThink, GroupThinkSettings } from "./group-think.js";
  */
 export const SCREENS = {
   "group-think": { Play: GroupThink, Settings: GroupThinkSettings },
+  werewolf: { Play: Werewolf, Settings: WerewolfSettings },
 };

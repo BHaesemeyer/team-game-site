@@ -7,4 +7,10 @@ export const GAMES = [
     pitch: "Say what everyone else will say. Match the crowd to score.",
     players: "Best with 4 or more",
   },
+  {
+    id: "werewolf",
+    name: "Werewolf",
+    pitch: "Find the werewolves before they pick off the village.",
+    players: "Needs at least 4 players",
+  },
 ];
