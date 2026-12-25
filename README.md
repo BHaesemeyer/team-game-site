@@ -41,6 +41,8 @@ To play against yourself, use different browsers or a private window. Tabs in on
 3. Leave the build command empty, and use `npx wrangler deploy` as the deploy command.
 4. Select **Save and Deploy**.
 
+If Cloudflare says the project is disconnected from your Git account, or a push doesn't start a build, check that the **Cloudflare Workers and Pages** app in your [GitHub settings](https://github.com/settings/installations) has access to this repository. Then connect the repository again under **Settings > Build** on the Worker. Reconnecting doesn't build earlier pushes, so push again or start a build by hand.
+
 After that, each push to `main` deploys the site. A deploy briefly disconnects players, and their pages reconnect on their own.
 
 ### Custom domain
