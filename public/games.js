@@ -19,4 +19,10 @@ export const GAMES = [
     pitch: "Draw it, guess it, pass it on. Then see how badly the message got mangled.",
     players: "Needs at least 4 players",
   },
+  {
+    id: "truth-be-sold",
+    name: "Truth Be Sold",
+    pitch: "Forge an answer to a strange but true fact, then spot the real one among the fakes.",
+    players: "Needs at least 3 players",
+  },
 ];

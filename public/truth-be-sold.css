@@ -1,0 +1,50 @@
+/* This game turns the page into an auction house at night: dark walls, white cards and gilt frames. */
+body:has(.sold) {
+  --deep: #2a2724;
+  --deeper: #191715;
+  --line: #5c544c;
+  --mint: #ece5da;
+  --muted: #b9aea0;
+}
+.sold { --card: #fbf8f2; --gilt: #d9a441; }
+
+.fact { font-size: clamp(1.75rem, 6vw, 3rem); line-height: 1.15; }
+.gap-group { white-space: nowrap; }
+.gap { display: inline-block; width: 3.5em; height: 0.8em; margin: 0 0.1em; border-bottom: 0.12em solid var(--yellow); }
+
+.exhibits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; align-items: start; }
+.exhibit {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 4rem;
+  align-content: center;
+  padding: 0.9rem 1.1rem;
+  border: 4px solid transparent;
+  border-radius: 0.25rem;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.exhibit small, .stakes small { font-size: 0.9375rem; font-weight: 500; }
+button.exhibit:hover:not(:disabled) { background: #fff; }
+button.exhibit[aria-pressed="true"] { border-color: var(--yellow); box-shadow: 0 0 0 3px var(--yellow); }
+.stakes { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 0.75rem 0; background: var(--deep); }
+.stakes button { display: grid; align-content: center; padding: 0.6rem; line-height: 1.2; }
+.stakes [aria-pressed="true"] { box-shadow: 0 0 0 4px #fff; }
+
+/* The fakes come down one by one, and the real answer is last. */
+.opened li { display: grid; gap: 0.5rem; justify-items: start; animation: hang 0.4s calc(var(--i) * 0.8s) ease-out backwards; }
+.opened .bubble-people { margin-top: 0; }
+.exhibit-mark { justify-self: start; color: #a3341f; font-size: 0.9375rem; }
+.real .exhibit { border: 6px double var(--ink); background: var(--gilt); }
+.real .exhibit-mark, .awards .exhibit-mark { color: inherit; }
+.mini em { color: var(--yellow); font-style: normal; font-weight: 700; }
+.ribbon { min-height: 2.75rem; padding: 0.25rem 0.9rem; background: var(--line); color: #fff; font-size: 0.9375rem; }
+.ribbon[aria-pressed="true"] { background: var(--card); color: var(--ink); }
+.after { display: grid; gap: 1.5rem; animation: hang 0.4s calc(var(--last) * 0.8s) ease-out backwards; }
+@keyframes hang { from { opacity: 0; transform: translateY(-1rem); } }
