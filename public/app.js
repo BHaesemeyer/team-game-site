@@ -231,20 +231,29 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
   `;
 }
 
+/** Every game as a small tile, with the details of the picked one below, so the list can grow. */
 function GamePicker({ gameId, onPick }) {
   return html`
     <fieldset class="games">
       <legend><h1>Pick a game</h1></legend>
-      ${GAMES.map((game) => html`
-        <label key=${game.id}>
-          <input type="radio" name="game" checked=${game.id === gameId} onChange=${() => onPick(game.id)} />
-          <span class="game">
-            <span class="game-name">${game.name}</span>
-            <span>${game.pitch}</span>
-            <span class="game-players">${game.players}</span>
-          </span>
-        </label>
-      `)}
+      <div class="game-tiles">
+        ${GAMES.map((game) => html`
+          <label key=${game.id}>
+            <input type="radio" name="game" aria-describedby=${`about-${game.id}`}
+              checked=${game.id === gameId} onChange=${() => onPick(game.id)} />
+            <span>${game.name}</span>
+          </label>
+        `)}
+      </div>
+      <div class="game-details">
+        ${GAMES.map((game) => html`
+          <div key=${game.id} id=${`about-${game.id}`} class=${game.id === gameId ? "picked" : ""}>
+            <p class="game-name">${game.name}</p>
+            <p>${game.pitch}</p>
+            <p class="game-players">${game.players}</p>
+          </div>
+        `)}
+      </div>
     </fieldset>
   `;
 }

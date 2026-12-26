@@ -83,3 +83,31 @@ test("the host switches the lobby to another game and everyone comes along", asy
   await ann!.tap("Group Think");
   await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
 });
+
+test("the start page has room for many games, and describes the one you pick", async ({ player }) => {
+  const ann = await player("Ann");
+  // Add 20 made-up games to the real ones.
+  await ann.page.route("**/games.js", async (route) => {
+    const response = await route.fetch();
+    const extra = `
+      for (let n = 1; n <= 20; n++) {
+        GAMES.push({ id: "extra-" + n, name: "Another Game " + n, pitch: "Pitch " + n + ".", players: "Any" });
+      }`;
+    await route.fulfill({ response, body: (await response.text()) + extra });
+  });
+  await ann.page.goto("/");
+  await ann.expectToFit();
+
+  const createButton = ann.button(/^Create a /);
+  const pageY = () => createButton.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const before = await pageY();
+  const pitch = ann.page.getByText("Pitch 20.", { exact: true });
+  await expect(pitch).toBeHidden();
+  await ann.page.getByRole("radio", { name: "Another Game 20" }).check();
+  await expect(pitch).toBeVisible();
+  await expect(ann.button("Create a Another Game 20 lobby")).toBeVisible();
+  expect(await pageY(), "the form moves when the pick changes").toBeCloseTo(before, 0);
+
+  const picker = await ann.page.getByRole("group", { name: "Pick a game" }).boundingBox();
+  expect(picker!.height).toBeLessThan(1200);
+});
