@@ -25,4 +25,10 @@ export const GAMES = [
     pitch: "Forge an answer to a strange but true fact, then spot the real one among the fakes.",
     players: "Needs at least 3 players",
   },
+  {
+    id: "echo-chamber",
+    name: "Echo Chamber",
+    pitch: "Two teams, one pile of phrases, three rounds: say anything, give one clue, then only draw.",
+    players: "Needs at least 4 players",
+  },
 ];

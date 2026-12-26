@@ -1,0 +1,25 @@
+:root { --paper: #fffaf0; }
+
+/* Sketches */
+.sketch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 0.9rem; background: var(--paper); }
+/* Without this, a finger on the page scrolls instead of drawing. */
+.pad { position: relative; overflow: hidden; border-radius: 0.9rem; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.pad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pad path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.easel { display: grid; gap: 0.6rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.swatches label { position: relative; cursor: pointer; }
+.swatches input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.swatches span { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 3px solid var(--line); border-radius: 50%; }
+.swatches input:checked + span { border-color: #fff; box-shadow: 0 0 0 3px var(--yellow); }
+.swatches input:focus-visible + span { outline: 3px solid #fff; outline-offset: 4px; }
+.kit span { width: 2.6rem; height: 2.6rem; border-radius: 0.75rem; background: var(--deeper); color: #fff; }
+.kit svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kit input:checked + span { border-color: var(--yellow); background: var(--yellow); color: var(--ink); box-shadow: none; }
+.swatches .any-color input { width: 100%; height: 100%; min-height: 0; padding: 0; }
+.any-color span { background: conic-gradient(#e33, #ec3, #3b5, #3bd, #54d, #d3a, #e33); }
+.any-color i { width: 0.9rem; height: 0.9rem; border: 2px solid #fff; border-radius: 50%; }
+.any-color.chosen span { border-color: #fff; box-shadow: 0 0 0 3px var(--yellow); }
+.nibs span { background: var(--paper); }
+.nibs i { border-radius: 50%; background: var(--ink); }

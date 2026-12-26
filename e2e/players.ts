@@ -18,11 +18,11 @@ export class Player {
   }
 
   /** Creates a lobby for a game and returns its code. */
-  async create(game: "Truth Be Sold" | "Group Think" | "Sketchy Intel" | "Werewolf"): Promise<string> {
+  async create(game: "Truth Be Sold" | "Group Think" | "Sketchy Intel" | "Werewolf" | "Echo Chamber"): Promise<string> {
     await this.page.goto("/");
     await this.page.getByRole("radio", { name: game }).check();
     await this.page.getByLabel("Your name").fill(this.name);
-    await this.tap(`Create a ${game} lobby`);
+    await this.tap(`Create ${game === "Echo Chamber" ? "an" : "a"} ${game} lobby`);
     await expect(this.page).toHaveURL(/\/[A-Z]{4}$/);
     return new URL(this.page.url()).pathname.slice(1);
   }
