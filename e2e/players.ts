@@ -18,7 +18,7 @@ export class Player {
   }
 
   /** Creates a lobby for a game and returns its code. */
-  async create(game: "Group Think" | "Sketchy Intel" | "Werewolf"): Promise<string> {
+  async create(game: "Faux Real" | "Group Think" | "Sketchy Intel" | "Werewolf"): Promise<string> {
     await this.page.goto("/");
     await this.page.getByRole("radio", { name: game }).check();
     await this.page.getByLabel("Your name").fill(this.name);

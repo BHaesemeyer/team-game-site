@@ -1,3 +1,4 @@
+import { fauxReal } from "./faux-real";
 import { groupThink } from "./group-think";
 import { sketchyIntel } from "./sketchy-intel";
 import type { Game } from "./types";
@@ -8,6 +9,7 @@ const RULES = {
   "group-think": groupThink,
   werewolf,
   "sketchy-intel": sketchyIntel,
+  "faux-real": fauxReal,
 } satisfies Record<string, Game<any, any>>;
 
 export type GameId = keyof typeof RULES;

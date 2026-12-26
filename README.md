@@ -39,6 +39,18 @@ Everyone starts a case file with a secret word and draws it. The files then move
 - If someone drops out, their turn is skipped and the file carries on. The host can also move on without the rest. Anyone who joins mid-game watches until the next one.
 - The host can set a time limit for drawing and for guessing. When it runs out, whatever is on the page is sent.
 
+## Faux Real
+
+Everyone sees a strange but true fact with a gap in it and makes up a fake answer. Then the fakes are mixed in with the real answer, and everyone picks the one they believe.
+
+- It needs at least 3 players. The host sets the number of questions (5, 8, 10 or 15) and optional time limits.
+- When you pick, you say how sure you are. A hunch scores 2 if it's right and costs nothing if it's wrong. Being certain scores 4 if it's right and loses 2 if it's wrong.
+- Your fake scores 1 for each person who picks it on a hunch, and 2 for each person who was certain. Players who write the same fake each get the points.
+- You can't enter the real answer, or something very close to it, as your fake. You can't pick your own fake either.
+- With few players, the game adds fakes of its own to make five answers.
+- Each player has three ribbons for the whole game to give to the fakes they like best. Ribbons don't score. At the end, there are awards for fooling the most people, finding the most real answers and winning the most ribbons.
+- The questions are in `src/games/faux-real-questions.ts`, each with the page its fact was checked against.
+
 ## Run it locally
 
 Needs Node 22 or later.
@@ -99,6 +111,8 @@ The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-su
 | `src/games/sketchy-intel-words.ts` | The words to draw. Add or remove lines freely, but keep at least 90. |
 | `public/sketch.js` | How a sketch is stored and checked |
 | `public/sketch-raster.js` | Paints a sketch, including the paint bucket, the same way on every screen |
+| `src/games/faux-real.ts` | The rules of Faux Real |
+| `src/games/faux-real-questions.ts` | The facts, answers and spare fakes. Add or remove entries freely, but keep at least 15. |
 | `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
 | `public/games.js` | The games on the start page: id, name and description |
