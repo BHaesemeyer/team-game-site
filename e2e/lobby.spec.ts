@@ -91,7 +91,7 @@ test("the start page shows three games at a time and loops through them all", as
   const picker = ann.page.getByRole("group", { name: "Pick a game" });
   const cards = picker.getByRole("radio");
   const middle = picker.getByRole("radio", { checked: true });
-  const createButton = ann.button(/^Create a /);
+  const createButton = ann.button(/^Create an? /);
   const pageY = () => createButton.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(1)).toBeChecked();
@@ -108,7 +108,7 @@ test("the start page shows three games at a time and loops through them all", as
     await expect(cards.nth(1)).toBeChecked();
     expect(await pageY(), "the form moves when the pick changes").toBeCloseTo(before, 0);
   } while ((await createButton.innerText()) !== "Create a Group Think lobby" && seen.size < 50);
-  expect(seen.size).toBeGreaterThanOrEqual(4);
+  expect(seen.size).toBeGreaterThanOrEqual(5);
 
   // Up goes past the first game to the last.
   await ann.tap("Previous game");
