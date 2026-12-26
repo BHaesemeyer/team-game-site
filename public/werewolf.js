@@ -98,25 +98,24 @@ export function WerewolfSettings({ lobby, isHost, configure }) {
   `;
   const toggle = (key, label) => html`
     <label class="check">
-      <input type="checkbox" disabled=${disabled} checked=${config[key]}
+      <input type="checkbox" checked=${config[key]}
         onChange=${(e) => configure({ [key]: e.target.checked })} />
       <span>${label}</span>
     </label>
   `;
-  return html`
-    ${timer("discussion", "Time to talk", "discussionSeconds", DISCUSSION_CHOICES, "Until the host calls the vote")}
-    ${timer("turn", "Time for each night and vote", "turnSeconds", TURN_CHOICES, "No limit")}
+  // Everyone else sees only the roles that will be dealt, so nothing that is switched off.
+  const hostControls = () => html`
     ${toggle("revealRoles", "Show a player's role when they're out")}
     <fieldset class="roles">
       <legend>Roles for ${group} players</legend>
-      <${RoleCount} role=${ROLES.werewolf} count=${counts.werewolf} disabled=${disabled}
+      <${RoleCount} role=${ROLES.werewolf} count=${counts.werewolf}
         less=${counts.werewolf > 1 && (() => configure({ werewolves: counts.werewolf - 1 }))}
         more=${counts.werewolf < most && (() => configure({ werewolves: counts.werewolf + 1 }))} />
-      ${isHost && config.werewolves > 0 && html`
+      ${config.werewolves > 0 && html`
         <button class="quiet small" onClick=${() => configure({ werewolves: 0 })}>Balance werewolves for me</button>
       `}
       ${OPTIONAL_ROLES.map((id) => toggle(id, html`${ROLES[id].icon} ${ROLES[id].name}<small>${ROLES[id].gist}</small>`))}
-      <${RoleCount} role=${ROLES.mason} count=${counts.mason} disabled=${disabled}
+      <${RoleCount} role=${ROLES.mason} count=${counts.mason}
         less=${config.masons > 0 && (() => configure({ masons: counts.mason > MIN_MASONS ? counts.mason - 1 : 0 }))}
         more=${counts.villager >= (counts.mason ? 1 : MIN_MASONS) && (() => configure({ masons: Math.max(MIN_MASONS, counts.mason + 1) }))} />
       <${RoleCount} role=${ROLES.villager} count=${counts.villager} />
@@ -125,20 +124,32 @@ export function WerewolfSettings({ lobby, isHost, configure }) {
       <p class="notice">No room for the ${list(leftOut.map((id) => (ROLES[id].plural ?? ROLES[id].name).toLowerCase()))} with ${group} players. Switch another role off, or get more people in.</p>
     `}
   `;
+  return html`
+    ${timer("discussion", "Time to talk", "discussionSeconds", DISCUSSION_CHOICES, "Until the host calls the vote")}
+    ${timer("turn", "Time for each night and vote", "turnSeconds", TURN_CHOICES, "No limit")}
+    ${isHost ? hostControls() : html`
+      <p>${config.revealRoles ? "A player's role is shown when they're out." : "Roles stay secret when players are out."}</p>
+      <section class="roles">
+        <h3>Roles for ${group} players</h3>
+        ${Object.keys(ROLES).filter((id) => counts[id]).map((id) => html`<${RoleCount} key=${id} role=${ROLES[id]} count=${counts[id]} />`)}
+      </section>
+    `}
+  `;
 }
 
 /** How many of a role will be dealt. Without `less` and `more` it only shows the number. */
-function RoleCount({ role, count, disabled, less, more }) {
+function RoleCount({ role, count, less, more }) {
   const fixed = less === undefined;
+  const name = role.plural ?? role.name;
   const button = (sign, label, step) => html`
-    <button aria-label=${`${label} ${role.plural.toLowerCase()}`} disabled=${disabled || !step} onClick=${step || undefined}>${sign}</button>
+    <button aria-label=${`${label} ${name.toLowerCase()}`} disabled=${!step} onClick=${step || undefined}>${sign}</button>
   `;
   return html`
     <div class="role-count">
-      <span>${role.icon} ${role.plural}<small>${role.gist}</small></span>
+      <span>${role.icon} ${name}<small>${role.gist}</small></span>
       <span class="counter">
         ${!fixed && button("−", "Fewer", less)}
-        <output aria-label=${role.plural}>${count}</output>
+        <output aria-label=${name}>${count}</output>
         ${!fixed && button("+", "More", more)}
       </span>
     </div>
