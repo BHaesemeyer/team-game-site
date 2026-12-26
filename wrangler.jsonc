@@ -19,6 +19,12 @@
   "durable_objects": {
     "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]
   },
+  // Test copies of the site for branches other than main. Each gets its own lobbies.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]
+    }
+  },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }],
   "observability": { "enabled": true }
 }
