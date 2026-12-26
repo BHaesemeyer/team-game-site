@@ -17,6 +17,12 @@ body:has(.night) {
 .roles { display: grid; gap: 0.5rem; min-width: 0; margin: 0.75rem 0 0; padding: 0; border: 0; }
 .roles legend { padding: 0; margin-bottom: 0.5rem; color: #fff; font-weight: 700; }
 .settings small { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.3; }
+.roles .check { flex-direction: row-reverse; justify-content: space-between; }
+.roles > .quiet { justify-self: start; min-height: 2.25rem; margin-top: -0.5rem; padding-left: 0; }
+.role-count { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.75rem; }
+.counter { display: flex; flex: none; align-items: center; justify-content: center; width: 7rem; }
+.counter button { width: 2.5rem; min-height: 2.5rem; padding: 0; background: var(--line); color: #fff; font-size: 1.25rem; }
+.counter output { min-width: 2rem; color: #fff; font-size: 1.25rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 .guide { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
 summary { cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
 

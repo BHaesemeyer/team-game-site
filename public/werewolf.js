@@ -1,17 +1,16 @@
 import { html, useRef, useState } from "./vendor/preact-htm.js";
 import { Avatar, useCountdown } from "./ui.js";
-import { leftOutRoles, maxWerewolves, OPTIONAL_ROLES, roleCounts } from "./werewolf-roles.js";
+import { leftOutRoles, maxWerewolves, MIN_MASONS, OPTIONAL_ROLES, roleCounts } from "./werewolf-roles.js";
 
 const DISCUSSION_CHOICES = [0, 60, 120, 180, 300, 480];
 const TURN_CHOICES = [0, 30, 45, 60, 90, 120];
-const MASON_CHOICES = [0, 2, 3];
 const MIN_PLAYERS = 4;
 
 // `many` marks roles that more than one player can have. `gist` explains the role to someone who may not have it.
 const ROLES = {
   werewolf: {
     icon: "🐺", name: "Werewolf", plural: "Werewolves", many: true,
-    gist: "Attacks someone each night with the pack.",
+    gist: "Attack someone each night as a pack.",
     about: "Each night, your pack picks someone to attack. By day, act like a villager.",
     ask: "Who will you attack?", verb: "Attack",
   },
@@ -49,12 +48,12 @@ const ROLES = {
   },
   mason: {
     icon: "🧱", name: "Mason", plural: "Masons", many: true,
-    gist: "Villagers who know each other from the start.",
+    gist: "Know each other from the start. Two or more.",
     about: "You and the other masons know each other, so you know you're all innocent. Help the village.",
   },
   villager: {
     icon: "🏡", name: "Villager", plural: "Villagers", many: true,
-    gist: "Has no secret power, only a vote.",
+    gist: "Everyone else. No secret power, only a vote.",
     about: "You have no secret power. Listen, ask questions, and vote out the werewolves.",
   },
 };
@@ -105,28 +104,44 @@ export function WerewolfSettings({ lobby, isHost, configure }) {
     </label>
   `;
   return html`
-    <label for="werewolves">Werewolves</label>
-    <select id="werewolves" disabled=${disabled} value=${String(Math.min(config.werewolves, most))}
-      onChange=${(e) => configure({ werewolves: Number(e.target.value) })}>
-      <option value="0">Balanced for the group</option>
-      ${Array.from({ length: Math.min(8, most) }, (_, i) => i + 1).map((n) => html`<option key=${n} value=${String(n)}>${n}</option>`)}
-    </select>
     ${timer("discussion", "Time to talk", "discussionSeconds", DISCUSSION_CHOICES, "Until the host calls the vote")}
     ${timer("turn", "Time for each night and vote", "turnSeconds", TURN_CHOICES, "No limit")}
     ${toggle("revealRoles", "Show a player's role when they're out")}
     <fieldset class="roles">
-      <legend>Roles to include</legend>
+      <legend>Roles for ${group} players</legend>
+      <${RoleCount} role=${ROLES.werewolf} count=${counts.werewolf} disabled=${disabled}
+        less=${counts.werewolf > 1 && (() => configure({ werewolves: counts.werewolf - 1 }))}
+        more=${counts.werewolf < most && (() => configure({ werewolves: counts.werewolf + 1 }))} />
+      ${isHost && config.werewolves > 0 && html`
+        <button class="quiet small" onClick=${() => configure({ werewolves: 0 })}>Balance werewolves for me</button>
+      `}
       ${OPTIONAL_ROLES.map((id) => toggle(id, html`${ROLES[id].icon} ${ROLES[id].name}<small>${ROLES[id].gist}</small>`))}
-      <label for="masons">${ROLES.mason.icon} Masons<small>${ROLES.mason.gist}</small></label>
-      <select id="masons" disabled=${disabled} value=${String(config.masons ?? 0)}
-        onChange=${(e) => configure({ masons: Number(e.target.value) })}>
-        ${MASON_CHOICES.map((n) => html`<option key=${n} value=${String(n)}>${n || "None"}</option>`)}
-      </select>
+      <${RoleCount} role=${ROLES.mason} count=${counts.mason} disabled=${disabled}
+        less=${config.masons > 0 && (() => configure({ masons: counts.mason > MIN_MASONS ? counts.mason - 1 : 0 }))}
+        more=${counts.villager >= (counts.mason ? 1 : MIN_MASONS) && (() => configure({ masons: Math.max(MIN_MASONS, counts.mason + 1) }))} />
+      <${RoleCount} role=${ROLES.villager} count=${counts.villager} />
     </fieldset>
-    <p class="hint">With ${group} players: ${mix(counts)}.</p>
     ${leftOut.length > 0 && html`
       <p class="notice">No room for the ${list(leftOut.map((id) => (ROLES[id].plural ?? ROLES[id].name).toLowerCase()))} with ${group} players. Switch another role off, or get more people in.</p>
     `}
+  `;
+}
+
+/** How many of a role will be dealt. Without `less` and `more` it only shows the number. */
+function RoleCount({ role, count, disabled, less, more }) {
+  const fixed = less === undefined;
+  const button = (sign, label, step) => html`
+    <button aria-label=${`${label} ${role.plural.toLowerCase()}`} disabled=${disabled || !step} onClick=${step || undefined}>${sign}</button>
+  `;
+  return html`
+    <div class="role-count">
+      <span>${role.icon} ${role.plural}<small>${role.gist}</small></span>
+      <span class="counter">
+        ${!fixed && button("−", "Fewer", less)}
+        <output aria-label=${role.plural}>${count}</output>
+        ${!fixed && button("+", "More", more)}
+      </span>
+    </div>
   `;
 }
 

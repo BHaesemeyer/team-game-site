@@ -15,13 +15,13 @@ Everyone sees the same prompt and writes the answer they think most people will 
 
 A few players are secretly werewolves. Each night they choose someone to attack, and each day the village talks it over and votes someone out. The village wins when every werewolf is out. The werewolves win once they are at least half of those left. The site deals the roles and runs the nights and votes, and the talking happens in the room or on your call.
 
-- It needs at least 4 players. The host picks which roles are in the game, and the lobby shows the mix that will be dealt. If they don't all fit, it says which are left out.
+- It needs at least 4 players. The host picks which roles are in the game, and how many werewolves and masons. Villagers fill the rest. If the roles don't all fit, the lobby says which are left out.
 - **Seer**: checks one player a night. **Doctor**: guards one a night, but not the same one twice in a row.
 - **Hunter**: when they go out, by day or night, they take one player with them.
 - **Witch**: one potion saves the werewolves' victim, and one takes someone out. Each works once a game.
 - **Cupid**: links two lovers on the first night. If one dies, so does the other. A werewolf and a villager in love win together if they are the last two left.
 - **Tanner**: on nobody's side. Being voted out ends the game, and they win alone.
-- **Masons**: two or three villagers who know each other from the start.
+- **Masons**: two or more villagers who know each other from the start.
 - Everyone taps something at night, so nobody can tell who has a secret role.
 - Votes stay hidden until they're all in. A tie sends nobody out.
 - Players who are out see every role. Anyone who joins mid-game watches until the next one.

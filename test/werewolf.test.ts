@@ -239,7 +239,7 @@ it("ignores a doubled tap from the host and taps from anyone else", () => {
 
 it("keeps settings within limits", () => {
   const base = werewolf.defaultConfig;
-  expect(werewolf.updateConfig(base, { masons: 1, werewolves: 99, turnSeconds: 7, seer: "yes" })).toEqual({ ...base, werewolves: 8 });
+  expect(werewolf.updateConfig(base, { masons: 1, werewolves: 99, turnSeconds: 7, seer: "yes" })).toEqual({ ...base, werewolves: 14 });
   expect(werewolf.updateConfig(base, null)).toEqual(base);
 });
 
@@ -260,6 +260,8 @@ describe("extra roles", () => {
     expect(leftOutRoles(9, all)).toEqual(["mason"]);
     expect(leftOutRoles(5, all)).toEqual(["cupid", "tanner", "mason"]);
     expect(leftOutRoles(10, all)).toEqual([]);
+    expect(roleCounts(10, { ...all, masons: 5 })).toMatchObject({ mason: 2, villager: 0 });
+    expect(roleCounts(16, { ...all, masons: 5 })).toMatchObject({ werewolf: 3, mason: 5, villager: 2 });
     for (let n = 4; n <= 30; n++) expect(Object.values(roleCounts(n, all)).reduce((a, b) => a + b)).toBe(n);
   });
 

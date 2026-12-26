@@ -3,6 +3,9 @@
 /** Roles the host can switch on or off, one player each. When they don't all fit, the first ones here are dealt. */
 export const OPTIONAL_ROLES = ["seer", "doctor", "hunter", "witch", "cupid", "tanner"];
 
+/** One mason alone would have nobody to vouch for, so there are at least this many or none. */
+export const MIN_MASONS = 2;
+
 /** The most werewolves a group can have without the game ending on the first night. */
 export const maxWerewolves = (players) => Math.max(1, Math.floor((players - 2) / 2));
 
@@ -14,7 +17,7 @@ function balancedWerewolves(players) {
 }
 
 /**
- * How many of each role a group of this size gets.
+ * How many of each role a group of this size gets. Villagers fill whatever is left.
  * @param {number} players
  * @param {Record<string, any>} config `werewolves` is 0 to pick a balanced number.
  */
@@ -27,8 +30,7 @@ export function roleCounts(players, config) {
     counts[role] = config[role] && left > 0 ? 1 : 0;
     left -= counts[role];
   }
-  // One mason alone would have nobody to vouch for, so they come together or not at all.
-  counts.mason = config.masons && config.masons <= left ? config.masons : 0;
+  counts.mason = left >= MIN_MASONS ? Math.min(config.masons || 0, left) : 0;
   counts.villager = left - counts.mason;
   return counts;
 }

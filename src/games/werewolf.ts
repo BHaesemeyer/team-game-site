@@ -1,4 +1,4 @@
-import { OPTIONAL_ROLES, roleCounts } from "../../public/werewolf-roles.js";
+import { MIN_MASONS, OPTIONAL_ROLES, roleCounts } from "../../public/werewolf-roles.js";
 import type { Game, GameContext } from "./types";
 
 export type Role =
@@ -15,7 +15,7 @@ export interface WerewolfConfig {
   witch: boolean;
   cupid: boolean;
   tanner: boolean;
-  /** How many masons: 0, 2 or 3. */
+  /** How many masons, or 0 for none. Never 1. */
   masons: number;
   /** Whether everyone learns a player's role when they are out. */
   revealRoles: boolean;
@@ -83,9 +83,9 @@ export interface WerewolfState {
 }
 
 const DISCUSSION_OPTIONS = [0, 60, 120, 180, 300, 480];
-const MASON_OPTIONS = [0, 2, 3];
 const TURN_OPTIONS = [0, 30, 45, 60, 90, 120];
-const MAX_WEREWOLVES = 8;
+const MAX_WEREWOLVES = 14;
+const MAX_MASONS = 28;
 /** Lets picks sent right at zero arrive before the turn closes. */
 const LATE_PICK_MS = 1500;
 
@@ -361,7 +361,10 @@ export const werewolf: Game<WerewolfState, WerewolfConfig> = {
     for (const key of [...OPTIONAL_ROLES, "revealRoles"] as Toggle[]) {
       if (typeof given[key] === "boolean") next[key] = given[key] as boolean;
     }
-    if (MASON_OPTIONS.includes(given.masons as number)) next.masons = given.masons as number;
+    if (Number.isInteger(given.masons)) {
+      const masons = given.masons as number;
+      next.masons = masons < MIN_MASONS ? 0 : Math.min(MAX_MASONS, masons);
+    }
     if (DISCUSSION_OPTIONS.includes(given.discussionSeconds as number)) {
       next.discussionSeconds = given.discussionSeconds as number;
     }
