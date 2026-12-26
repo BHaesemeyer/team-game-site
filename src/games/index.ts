@@ -3,6 +3,7 @@ import { groupThink } from "./group-think";
 import { sketchyIntel } from "./sketchy-intel";
 import type { Game } from "./types";
 import { werewolf } from "./werewolf";
+import { echoChamber } from "./echo-chamber";
 
 /** The rules for each game in public/games.js, by id. A lobby saves the id, so don't rename one. */
 const RULES = {
@@ -10,6 +11,7 @@ const RULES = {
   werewolf,
   "sketchy-intel": sketchyIntel,
   "truth-be-sold": truthBeSold,
+  "echo-chamber": echoChamber,
 } satisfies Record<string, Game<any, any>>;
 
 export type GameId = keyof typeof RULES;

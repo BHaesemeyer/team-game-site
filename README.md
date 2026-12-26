@@ -51,6 +51,18 @@ Everyone sees a strange but true fact with a gap in it and makes up a fake answe
 - Each player has three ribbons for the whole game to give to the fakes they like best. Ribbons don't score. At the end, there are awards for fooling the most people, finding the most real answers and winning the most ribbons.
 - The questions are in `src/games/truth-be-sold-questions.ts`, each with the page its fact was checked against.
 
+## Echo Chamber
+
+Everyone writes a few phrases, and they all go in one pile. Two teams then take turns guessing them, over three rounds that use the same phrases with less and less to go on.
+
+- It needs at least 4 players. Teams are drawn at random once the phrases are in, and the host can shuffle them. Anyone who joins mid-game goes on the smaller team.
+- Each turn, one player sees a phrase and gives clues in the chat while their team types guesses. Each right guess is a point, and the next phrase comes up. When time runs out, a random player on the other team is up. Nobody goes twice before their teammates have gone once.
+- **Round 1**: as many clues as you like. **Round 2**: one clue for each phrase. **Round 3**: no typing, only drawing, with the same tools as Sketchy Intel.
+- A round ends when every phrase has been guessed. The team with the most points after three rounds wins.
+- A skipped phrase goes to the bottom of the pile. In round 2 it doesn't get a second clue if it comes back in the same turn.
+- Guesses match regardless of capitals, punctuation, plurals and small typos. The player giving clues can also tap a guess to count it. Clues that use a word from the phrase aren't sent.
+- The host sets how many phrases each player writes (3 by default), the time for each turn (90 seconds by default), an optional time limit for writing, and whether the clue in round 2 is one message or one word.
+
 ## Run it locally
 
 Needs Node 22 or later.
@@ -110,9 +122,11 @@ The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-su
 | `src/games/sketchy-intel.ts` | The rules of Sketchy Intel |
 | `src/games/sketchy-intel-words.ts` | The words to draw. Add or remove lines freely, but keep at least 90. |
 | `public/sketch.js` | How a sketch is stored and checked |
+| `public/sketch-pad.js` | The drawing page and its tools, shared by the drawing games |
 | `public/sketch-raster.js` | Paints a sketch, including the paint bucket, the same way on every screen |
 | `src/games/truth-be-sold.ts` | The rules of Truth Be Sold |
 | `src/games/truth-be-sold-questions.ts` | The facts, answers and spare fakes. Add or remove entries freely, but keep at least 15. |
+| `src/games/echo-chamber.ts` | The rules of Echo Chamber |
 | `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
 | `public/games.js` | The games on the start page: id, name and description |
