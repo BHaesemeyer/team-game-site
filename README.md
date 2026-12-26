@@ -1,6 +1,6 @@
 # Team Game Site
 
-Party games for a team, played live in the browser. One person creates a lobby, and everyone else joins with a four-letter code.
+Party games for a team, played live in the browser. One person creates a lobby, and everyone else joins with a four-letter code. Between games, the host can switch the lobby to a different game, and everyone stays in it.
 
 ## Group Think
 
@@ -91,7 +91,7 @@ The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-su
 | `public/screens.js` | The play screen and settings form for each game id |
 | `public/` | The page itself. It has no build step. |
 
-To add a game, pick an id such as `werewolf` and add it in three places: its rules (written against `Game` in `src/games/types.ts`) in `src/games/index.ts`, its description in `public/games.js`, and its screens in `public/screens.js`. The start page, the lobby and the invite links pick it up from there. A lobby keeps the game it was created with.
+To add a game, pick an id such as `werewolf` and add it in three places: its rules (written against `Game` in `src/games/types.ts`) in `src/games/index.ts`, its description in `public/games.js`, and its screens in `public/screens.js`. The start page, the lobby and the invite links pick it up from there. The host can switch a lobby to another game whenever one isn't being played. The lobby remembers the settings of each game it has been on.
 
 A lobby is deleted an hour after the last player leaves. There are no accounts.
 
