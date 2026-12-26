@@ -1,14 +1,22 @@
-import { html, useEffect, useRef, useState } from "./vendor/preact-htm.js";
+import { html, useEffect, useLayoutEffect, useRef, useState } from "./vendor/preact-htm.js";
 import {
-  COLORS, decodeStroke, encodeStroke, MAX_SKETCH_LENGTH, SKETCH_HEIGHT, SKETCH_WIDTH, simplify, WIDTHS,
+  COLORS, encodeStroke, isFill, MAX_FILLS, MAX_SKETCH_LENGTH, PAPER, SKETCH_HEIGHT, SKETCH_WIDTH, simplify, WIDTHS,
 } from "./sketch.js";
+import { Raster } from "./sketch-raster.js";
 import { Avatar, SettingsSummary, useCountdown } from "./ui.js";
 
 const MAX_GUESS_LENGTH = 60;
 const TURN_CHOICES = [4, 6, 8];
 const DRAW_CHOICES = [0, 45, 60, 90, 120, 180];
 const GUESS_CHOICES = [0, 20, 30, 45, 60];
-const ERASER = COLORS.length - 1;
+const TOOLS = [
+  { id: "pen", name: "Pen", icon: "M4 20l1-5L16 4l4 4L9 19zM13 7l4 4" },
+  { id: "fill", name: "Paint bucket", icon: "M10 3l9 9-7 7-8-8 7-7M4 11h14M20 15c1.5 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2 2-4z" },
+  { id: "dropper", name: "Dropper", icon: "M4 20l1-4 8-8 3 3-8 8zM12 6l6 6M14 8l3-4a2 2 0 0 1 3 3l-4 3" },
+  { id: "eraser", name: "Eraser", icon: "M8 20l-4-4L14 5l6 6-9 9zM9 10l6 6M8 20h12" },
+];
+/** Characters a stroke needs before its points: a space, the color and the width. */
+const STROKE_HEADER = 8;
 /** Points closer together than this add length to a sketch without adding detail. */
 const MIN_STEP = 3;
 const DRAFT = "sketch-draft";
@@ -145,7 +153,10 @@ function Drawing({ game, lobby, clockOffset, act }) {
   const [editing, setEditing] = useState(game.mine === null);
   // Every version of the sketch, so that undo also brings back a cleared page.
   const [history, setHistory] = useState(() => [drafts.load(draftId) ?? game.mine?.split(" ") ?? []]);
-  const [color, setColor] = useState(0);
+  const [color, setColor] = useState(COLORS[0].value);
+  const [tool, setTool] = useState("pen");
+  // What to go back to once the dropper has picked a color.
+  const [paintTool, setPaintTool] = useState("pen");
   const [width, setWidth] = useState(1);
   const strokes = history.at(-1);
   const latest = useRef();
@@ -155,7 +166,20 @@ function Drawing({ game, lobby, clockOffset, act }) {
   const live = useRef(null);
 
   const room = MAX_SKETCH_LENGTH - strokes.join(" ").length;
-  const inkLeft = room > 10;
+  const inkLeft = room >= STROKE_HEADER + 4;
+  const fillsLeft = strokes.filter(isFill).length < MAX_FILLS;
+  const ink = tool === "eraser" ? PAPER : color;
+  const raster = useRef(null);
+  raster.current ??= new Raster();
+
+  const chooseTool = (id) => {
+    setTool(id);
+    if (id === "pen" || id === "fill") setPaintTool(id);
+  };
+  const chooseColor = (value) => {
+    setColor(value);
+    setTool(paintTool);
+  };
 
   const change = (next) => {
     latest.current.strokes = next;
@@ -168,21 +192,33 @@ function Drawing({ game, lobby, clockOffset, act }) {
     setHistory(next);
   };
 
-  const addPoints = (event) => {
+  const pointAt = (event) => {
     const box = pad.current.getBoundingClientRect();
     const scale = (at, start, size, most) => Math.round(Math.min(1, Math.max(0, (at - start) / size)) * most);
+    return [
+      scale(event.clientX, box.left, box.width, SKETCH_WIDTH),
+      scale(event.clientY, box.top, box.height, SKETCH_HEIGHT),
+    ];
+  };
+  const addPoints = (event) => {
     const moves = event.getCoalescedEvents?.() ?? [];
     for (const e of moves.length ? moves : [event]) {
-      const x = scale(e.clientX, box.left, box.width, SKETCH_WIDTH);
-      const y = scale(e.clientY, box.top, box.height, SKETCH_HEIGHT);
+      const [x, y] = pointAt(e);
       const last = live.current.points.at(-1);
       if (!last || Math.hypot(x - last[0], y - last[1]) >= MIN_STEP) live.current.points.push([x, y]);
     }
     livePath.current.setAttribute("d", pathOf(live.current.points));
   };
   const begin = (e) => {
-    if (live.current || !inkLeft || e.button !== 0) return;
+    if (live.current || e.button !== 0) return;
     e.preventDefault();
+    if (tool === "dropper") return chooseColor(raster.current.colorAt(pointAt(e)));
+    if (!inkLeft) return;
+    if (tool === "fill") {
+      const point = pointAt(e);
+      if (fillsLeft && raster.current.colorAt(point) !== color) change([...strokes, encodeStroke(color, null, [point])]);
+      return;
+    }
     pad.current.setPointerCapture(e.pointerId);
     live.current = { pointerId: e.pointerId, points: [] };
     addPoints(e);
@@ -192,10 +228,10 @@ function Drawing({ game, lobby, clockOffset, act }) {
   };
   const finish = () => {
     if (!live.current) return;
-    const points = simplify(live.current.points).slice(0, Math.floor((room - 3) / 4));
+    const points = simplify(live.current.points).slice(0, Math.floor((room - STROKE_HEADER) / 4));
     live.current = null;
     livePath.current.setAttribute("d", "");
-    change([...latest.current.strokes, encodeStroke(color, width, points)]);
+    change([...latest.current.strokes, encodeStroke(ink, width, points)]);
   };
   const end = (e) => {
     if (live.current?.pointerId === e.pointerId) finish();
@@ -228,20 +264,35 @@ function Drawing({ game, lobby, clockOffset, act }) {
   return html`
     ${heading}
     <div class="easel">
-      <svg ref=${pad} class="sketch pad" viewBox=${`0 0 ${SKETCH_WIDTH} ${SKETCH_HEIGHT}`} role="img" aria-label="Your sketch"
+      <div ref=${pad} class="pad ${tool}"
         onPointerDown=${begin} onPointerMove=${move} onPointerUp=${end} onPointerCancel=${end}>
-        <${Strokes} strokes=${strokes} />
-        <path ref=${livePath} d="" stroke=${COLORS[color].value} stroke-width=${WIDTHS[width].value} />
-      </svg>
+        <${Picture} strokes=${strokes} raster=${raster.current} label="Your sketch" />
+        <svg viewBox=${`0 0 ${SKETCH_WIDTH} ${SKETCH_HEIGHT}`} aria-hidden="true">
+          <path ref=${livePath} d="" stroke=${ink} stroke-width=${WIDTHS[width].value} />
+        </svg>
+      </div>
       <div class="tools">
-        <fieldset class="swatches">
-          <legend class="sr">Color</legend>
-          ${COLORS.map((c, i) => html`
-            <label key=${c.name} title=${c.name}>
-              <input type="radio" name="color" aria-label=${c.name} checked=${i === color} onChange=${() => setColor(i)} />
-              <span class=${i === ERASER ? "eraser" : ""} style=${{ background: c.value }}></span>
+        <fieldset class="swatches kit">
+          <legend class="sr">Tool</legend>
+          ${TOOLS.map((t) => html`
+            <label key=${t.id} title=${t.name}>
+              <input type="radio" name="tool" aria-label=${t.name} checked=${t.id === tool} onChange=${() => chooseTool(t.id)} />
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d=${t.icon} /></svg></span>
             </label>
           `)}
+        </fieldset>
+        <fieldset class="swatches">
+          <legend class="sr">Color</legend>
+          ${COLORS.map((c) => html`
+            <label key=${c.name} title=${c.name}>
+              <input type="radio" name="color" aria-label=${c.name} checked=${c.value === color} onChange=${() => chooseColor(c.value)} />
+              <span style=${{ background: c.value }}></span>
+            </label>
+          `)}
+          <label class="any-color ${COLORS.some((c) => c.value === color) ? "" : "chosen"}" title="Any color">
+            <input type="color" aria-label="Any color" value=${color} onInput=${(e) => chooseColor(e.target.value)} />
+            <span><i style=${{ background: color }}></i></span>
+          </label>
         </fieldset>
         <fieldset class="swatches nibs">
           <legend class="sr">Line thickness</legend>
@@ -259,6 +310,9 @@ function Drawing({ game, lobby, clockOffset, act }) {
     ${room < MAX_SKETCH_LENGTH * 0.12 && html`
       <p class="notice" role="status">${inkLeft ? "You're nearly out of ink." : "You're out of ink. Undo something to draw more."}</p>
     `}
+    ${tool === "fill" && !fillsLeft && html`
+      <p class="notice" role="status">The paint bucket is empty. Undo a fill to use it again.</p>
+    `}
     <button class="primary wide" disabled=${!strokes.length} onClick=${submit}>Send it on</button>
     <p class="hint">No letters or numbers. The next player sees only your sketch.</p>
   `;
@@ -266,20 +320,23 @@ function Drawing({ game, lobby, clockOffset, act }) {
 
 const pathOf = (points) => `M${points.map((p) => p.join(" ")).join("L")}${points.length === 1 ? "h.1" : ""}`;
 
-function Strokes({ strokes }) {
-  return strokes.map((text, i) => {
-    const { color, width, points } = decodeStroke(text);
-    return html`<path key=${i} d=${pathOf(points)} stroke=${COLORS[color].value} stroke-width=${WIDTHS[width].value} />`;
-  });
+/** Finished sketches are painted one at a time, so they can share one large buffer. */
+let sharedRaster;
+
+function Picture({ strokes, raster, label }) {
+  const canvas = useRef();
+  useLayoutEffect(() => {
+    const painter = raster ?? (sharedRaster ??= new Raster());
+    painter.show(strokes);
+    const context = canvas.current.getContext("2d");
+    const image = context.createImageData(SKETCH_WIDTH, SKETCH_HEIGHT);
+    painter.shrinkInto(new Uint32Array(image.data.buffer));
+    context.putImageData(image, 0, 0);
+  }, [strokes.join(" ")]);
+  return html`<canvas ref=${canvas} class="sketch" width=${SKETCH_WIDTH} height=${SKETCH_HEIGHT} role="img" aria-label=${label}></canvas>`;
 }
 
-function Sketch({ value, label }) {
-  return html`
-    <svg class="sketch" viewBox=${`0 0 ${SKETCH_WIDTH} ${SKETCH_HEIGHT}`} role="img" aria-label=${label}>
-      <${Strokes} strokes=${value.split(" ")} />
-    </svg>
-  `;
-}
+const Sketch = ({ value, label }) => html`<${Picture} strokes=${value.split(" ").filter(Boolean)} label=${label} />`;
 
 function Progress({ game, me, isHost, playerOf, act }) {
   const done = new Set(game.done);

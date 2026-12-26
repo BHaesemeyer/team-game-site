@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  decodeStroke, encodeStroke, isSketch, MAX_SKETCH_LENGTH, SKETCH_HEIGHT, SKETCH_WIDTH, simplify,
+  decodeStroke, encodeStroke, isSketch, MAX_FILLS, MAX_SKETCH_LENGTH, PAPER, SKETCH_HEIGHT, SKETCH_WIDTH, simplify,
 } from "../public/sketch.js";
+import { Raster } from "../public/sketch-raster.js";
 import { sketchyIntel, turnCount, type SketchyIntelState } from "../src/games/sketchy-intel";
 import { WORDS } from "../src/games/sketchy-intel-words";
 import type { GameContext } from "../src/games/types";
 
-const SKETCH = encodeStroke(1, 0, [[0, 0], [1024, 768]]);
+const SKETCH = encodeStroke("#d8343f", 0, [[0, 0], [1024, 768]]);
 const everyone = ["a", "b", "c", "d"];
 
 const ctx = (ids = everyone, away: string[] = [], now = 0): GameContext => ({
@@ -190,10 +191,14 @@ describe("reveal", () => {
 describe("sketches", () => {
   it("survive being stored", () => {
     const points = [[0, 0], [513, 64], [SKETCH_WIDTH, SKETCH_HEIGHT]];
-    expect(decodeStroke(encodeStroke(8, 2, points))).toEqual({ color: 8, width: 2, points });
+    expect(decodeStroke(encodeStroke("#12abef", 2, points))).toEqual({ color: "#12abef", width: 2, points });
+    const fill = encodeStroke("#12abef", null, [[3, 4]]);
+    expect(decodeStroke(fill)).toEqual({ color: "#12abef", width: null, points: [[3, 4]] });
+    expect(isSketch(`${SKETCH} ${fill}`)).toBe(true);
+    expect(isSketch(Array(MAX_FILLS + 1).fill(fill).join(" "))).toBe(false);
   });
 
-  it.each(["", " ", "90AAAA", "13AAAA", "10AAA", "10AAAA ", '10"><s', "10" + "AAAA".repeat(MAX_SKETCH_LENGTH / 4)])(
+  it.each(["", " ", "00000g0AAAA", "0000003AAAA", "0000000AAA", "0000000AAAA ", '0000000"><s', "000000fAAAABBBB", "0000000" + "AAAA".repeat(MAX_SKETCH_LENGTH / 4)])(
     "refuses %#",
     (text) => expect(isSketch(text)).toBe(false),
   );
@@ -220,4 +225,41 @@ it("keeps settings within what is offered", () => {
   const base = sketchyIntel.defaultConfig;
   expect(sketchyIntel.updateConfig(base, { maxTurns: 5, drawSeconds: 7, guessSeconds: 30 })).toEqual({ ...base, guessSeconds: 30 });
   expect(sketchyIntel.updateConfig(base, null)).toEqual(base);
+});
+
+describe("painting", () => {
+  const RED = "#d8343f";
+  const BLUE = "#2b6fd1";
+  const box = encodeStroke(RED, 0, [[200, 200], [600, 230], [580, 600], [210, 560], [200, 200]]);
+  const inside: [number, number] = [400, 400];
+  const outside: [number, number] = [50, 50];
+
+  it("fills up to the lines around it, on either side", () => {
+    const raster = new Raster();
+    raster.show([box, encodeStroke(BLUE, null, [inside])]);
+    expect(raster.colorAt(inside)).toBe(BLUE);
+    expect(raster.colorAt([200, 200])).toBe(RED);
+    expect(raster.colorAt(outside)).toBe(PAPER);
+    raster.show([box, encodeStroke(BLUE, null, [[1024, 768]])]);
+    expect(raster.colorAt(outside)).toBe(BLUE);
+    expect(raster.colorAt(inside)).toBe(PAPER);
+  });
+
+  it("goes around obstacles to reach the whole area", () => {
+    const wall = encodeStroke(RED, 1, [[500, 0], [500, 700]]);
+    const raster = new Raster();
+    raster.show([wall, encodeStroke(BLUE, null, [[10, 10]])]);
+    expect(raster.colorAt([1000, 10])).toBe(BLUE);
+  });
+
+  it("paints the same picture in steps, after an undo, or all at once", () => {
+    const strokes = [box, encodeStroke(BLUE, null, [inside]), encodeStroke("#2f9257", 2, [[0, 700], [900, 100]])];
+    const stepped = new Raster();
+    for (let i = 0; i <= strokes.length; i++) stepped.show(strokes.slice(0, i));
+    stepped.show(strokes.slice(0, 1));
+    stepped.show(strokes);
+    const whole = new Raster();
+    whole.show(strokes);
+    expect(stepped.pixels.every((p, i) => p === whole.pixels[i])).toBe(true);
+  });
 });
