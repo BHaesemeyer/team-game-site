@@ -1,6 +1,8 @@
 import { env, exports } from "cloudflare:workers";
-import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { expect, it, vi } from "vitest";
+import { GAMES } from "../public/games.js";
+import { GAME_IDS } from "../src/games";
 
 const SITE = "https://games.test";
 const call = (path: string, init?: RequestInit) => exports.default.fetch(new Request(SITE + path, init));
@@ -119,6 +121,32 @@ it("deletes a lobby after it has been empty for an hour", async () => {
   await runDurableObjectAlarm(stub);
   expect((await call(`/api/lobbies/${code}`)).status).toBe(404);
   expect((await Client.join(code, { name: "Ann" })).error.code).toBe("not_found");
+});
+
+it("offers exactly the games it has rules for", () => {
+  expect(GAMES.map((g) => g.id).sort()).toEqual([...GAME_IDS].sort());
+});
+
+it("records which game a lobby is for", async () => {
+  const create = (body?: string) => call("/api/lobbies", { method: "POST", body });
+  for (const game of GAME_IDS) {
+    const { code } = (await (await create(JSON.stringify({ game }))).json()) as { code: string };
+    expect(await (await call(`/api/lobbies/${code}`)).json()).toEqual({ code, game });
+    expect((await Client.join(code, { name: "Ann" })).lobby.gameId).toBe(game);
+  }
+  expect((await create('{"game":"toString"}')).status).toBe(400);
+  expect((await create('{"game":7}')).status).toBe(400);
+});
+
+it("treats a lobby saved before there was a choice as Group Think", async () => {
+  const code = await createLobby();
+  const stub = env.LOBBY.getByName(code);
+  await runInDurableObject(stub, (_lobby, ctx) => {
+    const { gameId, ...old } = ctx.storage.kv.get<any>("lobby");
+    ctx.storage.kv.put("lobby", old);
+  });
+  await evictDurableObject(stub);
+  expect(await (await call(`/api/lobbies/${code}`)).json()).toEqual({ code, game: "group-think" });
 });
 
 it("refuses other sites and bad codes", async () => {

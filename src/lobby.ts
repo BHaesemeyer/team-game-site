@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { AVATARS } from "../public/avatars.js";
-import { groupThink, type GroupThinkConfig, type GroupThinkState } from "./games/group-think";
+import { DEFAULT_GAME, rulesFor, type GameId } from "./games";
 import type { GameContext } from "./games/types";
 
 const MAX_PLAYERS = 30;
@@ -28,10 +28,12 @@ interface LobbyState {
   code: string;
   hostId: string | null;
   players: Player[];
-  config: GroupThinkConfig;
+  /** Which game this lobby plays. `config` and `game` belong to it. */
+  gameId: GameId;
+  config: unknown;
   playing: boolean;
   /** The current game, or the last one once it is back to the lobby. */
-  game: GroupThinkState | null;
+  game: unknown;
   emptySince: number | null;
 }
 
@@ -43,17 +45,19 @@ export class Lobby extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.state = ctx.storage.kv.get<LobbyState>("lobby") ?? null;
+    if (this.state) this.state.gameId ??= DEFAULT_GAME;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
   /** Claims this code. Returns false when a lobby already uses it. */
-  async create(code: string): Promise<boolean> {
+  async create(code: string, gameId: GameId): Promise<boolean> {
     if (this.state) return false;
     this.state = {
       code,
       hostId: null,
       players: [],
-      config: groupThink.defaultConfig,
+      gameId,
+      config: rulesFor(gameId).defaultConfig,
       playing: false,
       game: null,
       emptySince: Date.now(),
@@ -62,8 +66,9 @@ export class Lobby extends DurableObject<Env> {
     return true;
   }
 
-  async exists(): Promise<boolean> {
-    return this.state !== null;
+  /** Which game this lobby plays, or null when there is no lobby here. */
+  async gameId(): Promise<GameId | null> {
+    return this.state?.gameId ?? null;
   }
 
   override async fetch(request: Request): Promise<Response> {
@@ -151,6 +156,7 @@ export class Lobby extends DurableObject<Env> {
   /** Applies a message from a player. Returns whether the lobby changed. */
   private handle(state: LobbyState, player: Player, message: Message): boolean {
     const isHost = state.hostId === player.id;
+    const rules = rulesFor(state.gameId);
 
     switch (message.type) {
       case "leave":
@@ -166,14 +172,14 @@ export class Lobby extends DurableObject<Env> {
 
       case "config":
         if (!isHost || state.playing) return false;
-        state.config = groupThink.updateConfig(state.config, message.config);
+        state.config = rules.updateConfig(state.config, message.config);
         return true;
 
       case "start": {
         if (!isHost || state.playing) return false;
         const ctx = this.gameContext(state);
-        if (ctx.players.filter((p) => p.active).length < groupThink.minPlayers) return false;
-        state.game = groupThink.start(state.config, ctx, state.game);
+        if (ctx.players.filter((p) => p.active).length < rules.minPlayers) return false;
+        state.game = rules.start(state.config, ctx, state.game);
         state.playing = true;
         return true;
       }
@@ -186,7 +192,7 @@ export class Lobby extends DurableObject<Env> {
       case "game": {
         const action = message.action as Message | undefined;
         if (!state.playing || !state.game || typeof action?.type !== "string") return false;
-        return groupThink.action(state.game, player.id, isHost, action, this.gameContext(state));
+        return rules.action(state.game, player.id, isHost, action, this.gameContext(state));
       }
     }
     return false;
@@ -203,7 +209,7 @@ export class Lobby extends DurableObject<Env> {
     if (!hostActive) {
       state.hostId = (ctx.players.find((p) => p.active)?.id ?? state.hostId);
     }
-    if (state.playing && state.game) groupThink.tick(state.game, ctx);
+    if (state.playing && state.game) rulesFor(state.gameId).tick(state.game, ctx);
 
     await this.save();
     this.broadcast(state, closing);
@@ -235,7 +241,7 @@ export class Lobby extends DurableObject<Env> {
       const graceEnds = p.disconnectedAt + DISCONNECT_GRACE_MS;
       if (graceEnds > now) times.push(graceEnds);
     }
-    const gameTick = state.playing && state.game ? groupThink.nextTick(state.game) : null;
+    const gameTick = state.playing && state.game ? rulesFor(state.gameId).nextTick(state.game) : null;
     if (gameTick !== null) times.push(gameTick);
 
     if (times.length) await this.ctx.storage.setAlarm(Math.min(...times));
@@ -244,11 +250,13 @@ export class Lobby extends DurableObject<Env> {
 
   private broadcast(state: LobbyState, closing?: WebSocket): void {
     const ctx = this.gameContext(state);
+    const rules = rulesFor(state.gameId);
     const shared = {
       code: state.code,
       hostId: state.hostId,
+      gameId: state.gameId,
       config: state.config,
-      minPlayers: groupThink.minPlayers,
+      minPlayers: rules.minPlayers,
       players: state.players.map((p) => ({
         id: p.id,
         name: p.name,
@@ -259,7 +267,7 @@ export class Lobby extends DurableObject<Env> {
     for (const ws of this.openSockets(closing)) {
       const playerId = this.playerIdOf(ws);
       if (playerId === null) continue;
-      const game = state.playing && state.game ? groupThink.view(state.game, playerId, ctx) : null;
+      const game = state.playing && state.game ? rules.view(state.game, playerId, ctx) : null;
       this.send(ws, { type: "state", now: ctx.now, lobby: { ...shared, game } });
     }
   }

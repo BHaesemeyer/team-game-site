@@ -1,0 +1,22 @@
+import { groupThink } from "./group-think";
+import type { Game } from "./types";
+
+/** The rules for each game in public/games.js, by id. A lobby saves the id, so don't rename one. */
+const RULES = {
+  "group-think": groupThink,
+} satisfies Record<string, Game<any, any>>;
+
+export type GameId = keyof typeof RULES;
+
+/** Pages from before there was a choice don't name a game, and neither do the lobbies they made. */
+export const DEFAULT_GAME: GameId = "group-think";
+
+export const GAME_IDS = Object.keys(RULES) as GameId[];
+
+export function isGameId(id: unknown): id is GameId {
+  return typeof id === "string" && Object.hasOwn(RULES, id);
+}
+
+export function rulesFor(id: GameId): Game<any, any> {
+  return RULES[id];
+}

@@ -1,3 +1,4 @@
+import { DEFAULT_GAME, isGameId } from "./games";
 import { Lobby } from "./lobby";
 
 export { Lobby };
@@ -12,11 +13,15 @@ function randomCode(): string {
   return Array.from(values, (v) => CODE_LETTERS[v % CODE_LETTERS.length]).join("");
 }
 
-async function createLobby(env: Env): Promise<Response> {
+async function createLobby(request: Request, env: Env): Promise<Response> {
+  const body = await request.json<{ game?: unknown } | null>().catch(() => null);
+  const game = body?.game ?? DEFAULT_GAME;
+  if (!isGameId(game)) return Response.json({ error: "Unknown game" }, { status: 400 });
+
   for (let attempt = 0; attempt < 10; attempt++) {
     const code = randomCode();
-    if (await env.LOBBY.getByName(code).create(code)) {
-      return Response.json({ code }, { status: 201 });
+    if (await env.LOBBY.getByName(code).create(code, game)) {
+      return Response.json({ code, game }, { status: 201 });
     }
   }
   return Response.json({ error: "Could not find a free code. Try again." }, { status: 503 });
@@ -33,7 +38,7 @@ export default {
     }
 
     if (url.pathname === "/api/lobbies" && request.method === "POST") {
-      return createLobby(env);
+      return createLobby(request, env);
     }
 
     const match = url.pathname.match(/^\/api\/lobbies\/([^/]+)(\/socket)?$/);
@@ -44,8 +49,9 @@ export default {
       }
       const lobby = env.LOBBY.getByName(code);
       if (match[2]) return lobby.fetch(request);
-      return (await lobby.exists())
-        ? Response.json({ code })
+      const game = await lobby.gameId();
+      return game
+        ? Response.json({ code, game })
         : Response.json({ error: "Lobby not found" }, { status: 404 });
     }
 
