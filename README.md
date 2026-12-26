@@ -1,4 +1,4 @@
-# Team Game Site
+# Social Hour Showdown
 
 Party games for a team, played live in the browser. One person creates a lobby, and everyone else joins with a four-letter code. Between games, the host can switch the lobby to a different game, and everyone stays in it.
 

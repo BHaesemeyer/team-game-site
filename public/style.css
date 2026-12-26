@@ -98,6 +98,7 @@ input:disabled, select:disabled { opacity: 1; color: var(--mint); }
   padding: 2rem 1.25rem;
   align-content: center;
 }
+.site-name { color: var(--yellow); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
 .masthead h1 { font-size: clamp(3.5rem, 15vw, 7.5rem); line-height: 0.85; letter-spacing: -0.04em; color: var(--yellow); }
 .masthead p { max-width: 24rem; font-size: 1.25rem; }
 .masthead h1 { margin: 1rem 0 1.25rem; }
@@ -133,6 +134,7 @@ input.code:not([type="radio"]) { font-weight: 800; font-size: 1.375rem; letter-s
 
 @media (min-width: 52rem) {
   .home { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 4rem; }
+  .site-name { grid-column: 1 / -1; margin-bottom: -2rem; }
   .masthead { align-self: center; }
 }
 

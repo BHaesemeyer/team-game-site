@@ -179,6 +179,7 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
 
   return html`
     <main class="home">
+      <p class="site-name">Social Hour Showdown</p>
       ${code
         ? html`<${Invitation} key=${code} code=${code} />`
         : html`<${GamePicker} gameId=${gameId} onPick=${setGameId} />`}
