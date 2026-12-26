@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123c3a" />
+    <title>Privacy | Social Hour Showdown</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/privacy.css" />
+  </head>
+  <body>
+    <main class="privacy">
+      <p><a href="/">Back to the games</a></p>
+      <h1>Privacy</h1>
+      <p>Last updated December 26, 2026</p>
+      <p>Social Hour Showdown has no accounts and never asks for your email. We count lobbies, games and players so that we can see which games people enjoy and how many people play.</p>
+
+      <h2>What we count</h2>
+      <ul>
+        <li>When a lobby opens, how many people are in it, how many games it plays and how often it switches games</li>
+        <li>For each game: which one it was, when it started and ended, how many people were in it, and whether it was finished</li>
+        <li>Which games your browser took part in, and when, under a random player ID</li>
+      </ul>
+      <p>These records don't include your name, your IP address, or anything you type or draw. We don't use them for advertising or sell them. They have no fixed deletion date, so that we can compare results over time.</p>
+
+      <h2>If you're in the EU</h2>
+      <p>In the EU, Iceland, Liechtenstein and Norway, you don't get a player ID, so we can't tell which games you played. You still count in the number of people in a game.</p>
+      <p>Cloudflare works out your country from your IP address. We don't record the country.</p>
+
+      <h2>What a lobby keeps</h2>
+      <p>While a lobby is open, it holds the names and avatars of its players and what they write, draw and vote in the current game. All of it is deleted an hour after the last player leaves.</p>
+
+      <h2>What stays in your browser</h2>
+      <p>Your browser's storage holds your player ID if you have one, your name and avatar, the last game you picked, and a key for each lobby you've joined so that you can get back in. Clearing this site's data in your browser removes all of it.</p>
+
+      <h2>Who handles the data</h2>
+      <p>The site runs on Cloudflare, which hosts it and stores these records. Like any web host, Cloudflare processes your IP address to deliver the page. It also keeps logs of visits for a few days, which we use only to fix problems. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+
+      <h2>Your choice</h2>
+      <p>You can turn off your player ID in this browser. The games work the same either way, and you still count in the number of people in a game. Turning it off deletes the ID saved here. Games already recorded stay in our totals.</p>
+      <label class="choice"><input type="checkbox" id="count" /> <span>Use a player ID to count me</span></label>
+      <p id="status" role="status"></p>
+
+      <h2>Contact</h2>
+      <p>Questions about privacy? Email <a href="mailto:degeneratedesigner@gmail.com">degeneratedesigner@gmail.com</a>.</p>
+    </main>
+    <script type="module" src="/privacy.js"></script>
+  </body>
+</html>

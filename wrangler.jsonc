@@ -17,12 +17,16 @@
     "binding": "ASSETS",
     // Invite links look like /ABCD, so unknown paths load the app.
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/stats"]
   },
   "durable_objects": {
     "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]
   },
+  // The counts behind /stats (see src/stats.ts). There is no database_id on purpose: the first
+  // deploy creates the database, and later ones use it again.
+  "d1_databases": [{ "binding": "DB", "database_name": "team-game-site-stats" }],
   // Test copies of the site for branches other than main. Each gets its own lobbies.
+  // They have no database, so that trying things out there doesn't count in the stats.
   "previews": {
     "durable_objects": {
       "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]

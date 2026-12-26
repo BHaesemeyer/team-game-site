@@ -90,6 +90,14 @@ Cloudflare deploys `main` whether or not the tests pass. To stop a failing chang
 
 When you add a game, add a file for it in both folders.
 
+## Stats
+
+The site counts lobbies, games and players in a Cloudflare D1 database, and `/stats` shows the results. To open it, add a secret named `STATS_KEY` to the `team-game-site` Worker in the Cloudflare dashboard, under **Settings** > **Variables and Secrets**. Then go to `/stats` and sign in with any username and that value as the password. Without the secret, the page says "Not found".
+
+- The first deploy creates the database, and the tables are created on first use.
+- The test copies of the site (see below) have no database, so games there aren't counted and `/stats` doesn't work. To see it locally, put `STATS_KEY=anything` in a file named `.dev.vars` and run `npm run dev`.
+- Names, IP addresses and anything players type or draw are never stored. `public/privacy.html` tells players what is, so keep it in step with `src/stats.ts`.
+
 ## Deploy to Cloudflare
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, select **Create application**, then **GitHub**, and choose this repository.
@@ -115,6 +123,8 @@ The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-su
 | --- | --- |
 | `src/index.ts` | Routes requests and creates lobby codes |
 | `src/lobby.ts` | One Durable Object per lobby: players, host, reconnects and saving |
+| `src/stats.ts` | Counts lobbies, games and players |
+| `src/stats-page.ts` | The private page at `/stats` |
 | `src/games/group-think.ts` | The rules of Group Think, with no networking |
 | `src/games/group-think-prompts.ts` | The prompts. Add or remove lines freely. |
 | `src/games/werewolf.ts` | The rules of Werewolf |

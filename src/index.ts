@@ -1,5 +1,7 @@
 import { DEFAULT_GAME, isGameId } from "./games";
 import { Lobby } from "./lobby";
+import { maySaveId } from "./stats";
+import { statsPage } from "./stats-page";
 
 export { Lobby };
 
@@ -28,7 +30,7 @@ async function createLobby(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url);
 
     // Browsers send Origin on every WebSocket and POST. Refuse other sites.
@@ -41,6 +43,12 @@ export default {
       return createLobby(request, env);
     }
 
+    if (url.pathname === "/stats" && request.method === "GET") {
+      // Not in wrangler.jsonc, because the site also runs without it.
+      const { STATS_KEY } = env as Env & { STATS_KEY?: string };
+      return statsPage(request, env.DB, STATS_KEY, ctx);
+    }
+
     const match = url.pathname.match(/^\/api\/lobbies\/([^/]+)(\/socket)?$/);
     if (match && request.method === "GET") {
       const code = match[1]!.toUpperCase();
@@ -48,7 +56,11 @@ export default {
         return Response.json({ error: "Lobby not found" }, { status: 404 });
       }
       const lobby = env.LOBBY.getByName(code);
-      if (match[2]) return lobby.fetch(request);
+      if (match[2]) {
+        const headers = new Headers(request.headers);
+        headers.set("X-May-Save-Id", String(maySaveId(request.cf)));
+        return lobby.fetch(new Request(request, { headers }));
+      }
       const game = await lobby.gameId();
       return game
         ? Response.json({ code, game })

@@ -59,11 +59,21 @@ function App() {
     setNotice("");
     setConnecting(true);
     connection.current = connect(lobbyCode, {
-      joinMessage: () => ({ type: "join", token: storage.get(tokenKey(lobbyCode)), ...profile }),
+      joinMessage: () => ({
+        type: "join",
+        token: storage.get(tokenKey(lobbyCode)),
+        // A random id for counting players. People can turn it off on the privacy page.
+        visitor: storage.get("visitor"),
+        countMe: !storage.get("no-player-id"),
+        ...profile,
+      }),
       onStatus: setOnline,
       onMessage(message) {
         if (message.type === "welcome") {
           storage.set(tokenKey(lobbyCode), message.token);
+          // The server gives no id to people in the EU, or to anyone who has turned theirs off.
+          if (message.visitor) storage.set("visitor", message.visitor);
+          else storage.remove("visitor");
           setMe(message.playerId);
           setCode(lobbyCode);
           history.replaceState(null, "", `/${lobbyCode}`);
@@ -222,11 +232,12 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
               </form>
             `}
       </section>
-      ${!code && html`
-        <p class="support">
-          Enjoying the games? <a href="https://ko-fi.com/degeneratedesigner" target="_blank" rel="noopener">Support the site on Ko-fi</a>
-        </p>
-      `}
+      <footer class="support">
+        ${!code && html`
+          <p>Enjoying the games? <a href="https://ko-fi.com/degeneratedesigner" target="_blank" rel="noopener">Support the site on Ko-fi</a></p>
+        `}
+        <p>We count games and players with a random ID, never your name or what you write. <a href="/privacy" target="_blank" rel="noopener">Privacy and opt-out</a></p>
+      </footer>
     </main>
   `;
 }
