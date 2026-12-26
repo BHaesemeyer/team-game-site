@@ -1,0 +1,10 @@
+.privacy { max-width: 38rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.privacy h1 { margin: 1.5rem 0 0.5rem; font-size: 2.75rem; letter-spacing: -0.03em; }
+.privacy h2 { margin: 2rem 0 0.5rem; }
+.privacy p, .privacy ul { margin-bottom: 0.75rem; }
+.privacy ul { padding-left: 1.25rem; list-style: disc; }
+.privacy a { color: var(--mint); text-underline-offset: 0.2em; }
+.privacy a:hover { color: #fff; }
+.choice { display: flex; gap: 0.75rem; align-items: center; margin: 1rem 0; padding: 1rem; border: 2px solid var(--line); border-radius: 0.75rem; cursor: pointer; }
+.choice:hover { border-color: var(--mint); }
+.choice input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--yellow); }

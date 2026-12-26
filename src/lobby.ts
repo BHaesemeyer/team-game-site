@@ -1,7 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
 import { AVATARS } from "../public/avatars.js";
 import { DEFAULT_GAME, isGameId, rulesFor, type GameId } from "./games";
-import type { GameContext } from "./games/types";
+import type { GameContext, GameState } from "./games/types";
+import {
+  countPlayers, countSwitch, endGame, isVisitorId, openLobby, saveStats, startGame, type LobbyStats,
+} from "./stats";
 
 const MAX_PLAYERS = 30;
 const MAX_NAME_LENGTH = 16;
@@ -21,6 +24,8 @@ interface Player {
   token: string;
   name: string;
   avatar: string;
+  /** The id saved in their browser for counting players, if it has one. */
+  visitor?: string | null;
   /** When the player's connection dropped, or null while connected. */
   disconnectedAt: number | null;
 }
@@ -38,6 +43,13 @@ interface LobbyState {
   /** The settings and last game of games switched away from, so that switching back restores them. */
   shelved?: Partial<Record<GameId, { config: unknown; game: unknown }>>;
   emptySince: number | null;
+  stats: LobbyStats;
+}
+
+/** What the lobby remembers about a connection. */
+interface Connection {
+  playerId: string | null;
+  maySaveId: boolean;
 }
 
 type Message = { type: string; [key: string]: unknown };
@@ -48,7 +60,11 @@ export class Lobby extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.state = ctx.storage.kv.get<LobbyState>("lobby") ?? null;
-    if (this.state) this.state.gameId ??= DEFAULT_GAME;
+    // Lobbies saved by older versions of the site don't have these.
+    if (this.state) {
+      this.state.gameId ??= DEFAULT_GAME;
+      this.state.stats ??= openLobby(Date.now());
+    }
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -64,6 +80,7 @@ export class Lobby extends DurableObject<Env> {
       playing: false,
       game: null,
       emptySince: Date.now(),
+      stats: openLobby(Date.now()),
     };
     await this.save();
     return true;
@@ -80,6 +97,8 @@ export class Lobby extends DurableObject<Env> {
     }
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
+    const maySaveId = request.headers.get("X-May-Save-Id") === "true";
+    server.serializeAttachment({ playerId: null, maySaveId } satisfies Connection);
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -119,9 +138,11 @@ export class Lobby extends DurableObject<Env> {
     this.syncConnections(state);
     if (state.emptySince !== null && Date.now() >= state.emptySince + EMPTY_LOBBY_TTL_MS) {
       for (const ws of this.ctx.getWebSockets()) ws.close(CLOSE.rejected, "Lobby ended");
+      endGame(state.stats, "left", state.emptySince);
       this.state = null;
       await this.ctx.storage.deleteAlarm();
       await this.ctx.storage.deleteAll();
+      await this.saveStats(state.stats);
       return;
     }
     await this.update();
@@ -150,9 +171,14 @@ export class Lobby extends DurableObject<Env> {
       state.players.push(player);
     }
 
+    const { maySaveId } = this.connectionOf(ws);
+    if (!maySaveId || message.countMe === false) player.visitor = null;
+    else if (isVisitorId(message.visitor)) player.visitor = message.visitor;
+    else player.visitor ??= crypto.randomUUID();
+
     this.closeSockets(player.id, CLOSE.replaced, "Opened in another tab");
-    ws.serializeAttachment({ playerId: player.id });
-    this.send(ws, { type: "welcome", playerId: player.id, token: player.token });
+    ws.serializeAttachment({ playerId: player.id, maySaveId } satisfies Connection);
+    this.send(ws, { type: "welcome", playerId: player.id, token: player.token, visitor: player.visitor });
     await this.update();
   }
 
@@ -186,6 +212,7 @@ export class Lobby extends DurableObject<Env> {
         state.gameId = next;
         state.config = restored?.config ?? rulesFor(next).defaultConfig;
         state.game = restored?.game ?? null;
+        countSwitch(state.stats);
         return true;
       }
 
@@ -195,12 +222,14 @@ export class Lobby extends DurableObject<Env> {
         if (ctx.players.filter((p) => p.active).length < rules.minPlayers) return false;
         state.game = rules.start(state.config, ctx, state.game);
         state.playing = true;
+        startGame(state.stats, state.gameId, ctx.now);
         return true;
       }
 
       case "end":
         if (!isHost || !state.playing) return false;
         state.playing = false;
+        endGame(state.stats, "stopped", Date.now());
         return true;
 
       case "game": {
@@ -225,8 +254,29 @@ export class Lobby extends DurableObject<Env> {
     }
     if (state.playing && state.game) rulesFor(state.gameId).tick(state.game, ctx);
 
+    const { stats } = state;
+    const active = new Set(ctx.players.filter((p) => p.active).map((p) => p.id));
+    countPlayers(stats, state.players.filter((p) => active.has(p.id)));
+    if (state.playing && (state.game as GameState | null)?.phase === "over") {
+      endGame(stats, "finished", ctx.now);
+    }
+
     await this.save();
     this.broadcast(state, closing);
+    if (stats.revision > stats.savedRevision) this.ctx.waitUntil(this.saveStats(stats));
+  }
+
+  /** Counting must never get in the way of a game, so a failure is only logged. */
+  private async saveStats(stats: LobbyStats): Promise<void> {
+    // The test copies of the site have no database.
+    if (!this.env.DB) return;
+    const { revision } = stats;
+    try {
+      await saveStats(this.env.DB, stats);
+      stats.savedRevision = Math.max(stats.savedRevision, revision);
+    } catch (error) {
+      console.error("Saving stats failed", error);
+    }
   }
 
   private async dropped(ws: WebSocket): Promise<void> {
@@ -305,7 +355,7 @@ export class Lobby extends DurableObject<Env> {
   private closeSockets(playerId: string, code: number, reason: string): void {
     for (const ws of this.openSockets()) {
       if (this.playerIdOf(ws) !== playerId) continue;
-      ws.serializeAttachment(null);
+      ws.serializeAttachment({ ...this.connectionOf(ws), playerId: null } satisfies Connection);
       ws.close(code, reason);
     }
   }
@@ -326,7 +376,11 @@ export class Lobby extends DurableObject<Env> {
   }
 
   private playerIdOf(ws: WebSocket): string | null {
-    return (ws.deserializeAttachment() as { playerId: string } | null)?.playerId ?? null;
+    return this.connectionOf(ws).playerId;
+  }
+
+  private connectionOf(ws: WebSocket): Connection {
+    return { playerId: null, maySaveId: false, ...(ws.deserializeAttachment() as Partial<Connection> | null) };
   }
 
   private send(ws: WebSocket, message: unknown): void {

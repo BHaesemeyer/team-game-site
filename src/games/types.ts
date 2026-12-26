@@ -15,12 +15,17 @@ export interface GameAction {
   [key: string]: unknown;
 }
 
+/** What the lobby reads from a game's state: "over" once it has been played to the end. */
+export interface GameState {
+  phase: string;
+}
+
 /**
  * A game the lobby can run. State must be JSON-serialisable, because the lobby
  * saves it between messages. Methods that return a boolean mutate the state and
  * report whether anything changed.
  */
-export interface Game<State, Config> {
+export interface Game<State extends GameState, Config> {
   minPlayers: number;
   defaultConfig: Config;
   /** Merge untrusted settings from the host into the current ones. */
