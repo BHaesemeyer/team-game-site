@@ -348,17 +348,19 @@ function Lobby({ lobby, me, isHost, send }) {
   `;
 }
 
-/** Lets the host change the game. Everyone stays in the lobby, and each game keeps its settings. */
+/**
+ * Lets the host change the game. Everyone stays in the lobby, and each game keeps its settings.
+ * `onSwitch` returns false if the message couldn't be sent, and the list goes back to the current game.
+ */
 function GameSwitcher({ gameId, onSwitch }) {
   return html`
-    <section class="switcher" aria-labelledby="switcher-title">
-      <h2 id="switcher-title">Game</h2>
-      <div class="switcher-games">
-        ${GAMES.map((game) => html`
-          <button key=${game.id} aria-pressed=${game.id === gameId} onClick=${() => onSwitch(game.id)}>${game.name}</button>
-        `)}
-      </div>
-      <p class="hint" role="status">${gameById(gameId).pitch}</p>
+    <section class="switcher">
+      <label for="switch-game">Game</label>
+      <select id="switch-game" aria-describedby="switch-game-pitch" value=${gameId}
+        onChange=${(e) => { if (!onSwitch(e.target.value)) e.target.value = gameId; }}>
+        ${GAMES.map((game) => html`<option key=${game.id} value=${game.id}>${game.name}</option>`)}
+      </select>
+      <p id="switch-game-pitch" class="hint" role="status">${gameById(gameId).pitch}</p>
     </section>
   `;
 }

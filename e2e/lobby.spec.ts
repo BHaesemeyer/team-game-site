@@ -57,13 +57,14 @@ test("the host switches the lobby to another game and everyone comes along", asy
   await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
   await ann!.tap("Start Group Think");
   await expect(bob!.page.getByLabel("What will most people say?")).toBeVisible();
-  await expect(ann!.button("Werewolf")).toHaveCount(0);
+  await expect(ann!.page.getByLabel("Game", { exact: true })).toHaveCount(0);
   await ann!.tap("End game");
   await ann!.tap("End it for everyone?");
 
-  await expect(ann!.button("Group Think")).toHaveAttribute("aria-pressed", "true");
-  await expect(bob!.button("Werewolf")).toHaveCount(0);
-  await ann!.tap("Werewolf");
+  const gameList = ann!.page.getByLabel("Game", { exact: true });
+  await expect(gameList).toHaveValue("group-think");
+  await expect(bob!.page.getByLabel("Game", { exact: true })).toHaveCount(0);
+  await gameList.selectOption("Werewolf");
   for (const p of everyone) {
     await expect(p.heading("Werewolf settings")).toBeVisible();
     await expect(p.heading("Players (4)")).toBeVisible();
@@ -74,13 +75,13 @@ test("the host switches the lobby to another game and everyone comes along", asy
   await ann!.tap("End game");
   await ann!.tap("End it for everyone?");
 
-  await ann!.tap("Sketchy Intel");
+  await gameList.selectOption("Sketchy Intel");
   await expect(dan!.heading("Sketchy Intel settings")).toBeVisible();
   await dan!.page.reload();
   await expect(dan!.heading("Sketchy Intel settings")).toBeVisible();
 
   // Switching back finds the settings as they were left.
-  await ann!.tap("Group Think");
+  await gameList.selectOption("Group Think");
   await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
 });
 
