@@ -231,30 +231,53 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
   `;
 }
 
-/** Every game as a small tile, with the details of the picked one below, so the list can grow. */
+/**
+ * A vertical carousel that loops. It shows three games, and the middle one is the pick.
+ * `position` keeps counting past either end of GAMES, so cards always slide the way you're going.
+ */
 function GamePicker({ gameId, onPick }) {
+  const [position, setPosition] = useState(() => GAMES.findIndex((g) => g.id === gameId));
+  const gameAt = (at) => GAMES[((at % GAMES.length) + GAMES.length) % GAMES.length];
+  const moveTo = (at) => {
+    setPosition(at);
+    onPick(gameAt(at).id);
+  };
   return html`
     <fieldset class="games">
       <legend><h1>Pick a game</h1></legend>
-      <div class="game-tiles">
-        ${GAMES.map((game) => html`
-          <label key=${game.id}>
-            <input type="radio" name="game" aria-describedby=${`about-${game.id}`}
-              checked=${game.id === gameId} onChange=${() => onPick(game.id)} />
-            <span>${game.name}</span>
+      <${Chevron} label="Previous game" path="M5 15l7-7 7 7" onClick=${() => moveTo(position - 1)} />
+      <div class="reel">
+        ${/* Unseen copies of every card, so the reel is always as tall as the longest needs. */ ""}
+        ${GAMES.map((game) => html`<div key=${game.id} class="reel-sizer" aria-hidden="true"><${GameCard} game=${game} /></div>`)}
+        ${/* One more card waits out of sight at each end, ready to slide in. */ ""}
+        ${[-2, -1, 0, 1, 2].map((offset) => html`
+          <label key=${position + offset} class=${Math.abs(offset) > 1 ? "offstage" : ""} style=${{ "--offset": offset }}>
+            <input type="radio" name="game" checked=${offset === 0} onChange=${() => moveTo(position + offset)} />
+            <${GameCard} game=${gameAt(position + offset)} />
           </label>
         `)}
       </div>
-      <div class="game-details">
-        ${GAMES.map((game) => html`
-          <div key=${game.id} id=${`about-${game.id}`} class=${game.id === gameId ? "picked" : ""}>
-            <p class="game-name">${game.name}</p>
-            <p>${game.pitch}</p>
-            <p class="game-players">${game.players}</p>
-          </div>
-        `)}
-      </div>
+      <${Chevron} label="Next game" path="M5 9l7 7 7-7" onClick=${() => moveTo(position + 1)} />
+      <p class="sr" role="status">${gameById(gameId).name} picked</p>
     </fieldset>
+  `;
+}
+
+function GameCard({ game }) {
+  return html`
+    <span class="game">
+      <span class="game-name">${game.name}</span>
+      <span>${game.pitch}</span>
+      <span class="game-players">${game.players}</span>
+    </span>
+  `;
+}
+
+function Chevron({ label, path, onClick }) {
+  return html`
+    <button type="button" class="chevron" aria-label=${label} onClick=${onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>
+    </button>
   `;
 }
 

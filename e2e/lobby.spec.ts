@@ -84,30 +84,45 @@ test("the host switches the lobby to another game and everyone comes along", asy
   await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
 });
 
-test("the start page has room for many games, and describes the one you pick", async ({ player }) => {
+test("the start page shows three games at a time and loops through them all", async ({ player }) => {
   const ann = await player("Ann");
-  // Add 20 made-up games to the real ones.
-  await ann.page.route("**/games.js", async (route) => {
-    const response = await route.fetch();
-    const extra = `
-      for (let n = 1; n <= 20; n++) {
-        GAMES.push({ id: "extra-" + n, name: "Another Game " + n, pitch: "Pitch " + n + ".", players: "Any" });
-      }`;
-    await route.fulfill({ response, body: (await response.text()) + extra });
-  });
   await ann.page.goto("/");
-  await ann.expectToFit();
-
+  const picker = ann.page.getByRole("group", { name: "Pick a game" });
+  const cards = picker.getByRole("radio");
+  const middle = picker.getByRole("radio", { checked: true });
   const createButton = ann.button(/^Create a /);
   const pageY = () => createButton.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(1)).toBeChecked();
+  await expect(createButton).toHaveText("Create a Group Think lobby");
+  await ann.expectToFit();
   const before = await pageY();
-  const pitch = ann.page.getByText("Pitch 20.", { exact: true });
-  await expect(pitch).toBeHidden();
-  await ann.page.getByRole("radio", { name: "Another Game 20" }).check();
-  await expect(pitch).toBeVisible();
-  await expect(ann.button("Create a Another Game 20 lobby")).toBeVisible();
-  expect(await pageY(), "the form moves when the pick changes").toBeCloseTo(before, 0);
 
-  const picker = await ann.page.getByRole("group", { name: "Pick a game" }).boundingBox();
-  expect(picker!.height).toBeLessThan(1200);
+  // Down through every game and back to the first.
+  const seen = new Set<string>();
+  do {
+    seen.add(await createButton.innerText());
+    await ann.tap("Next game");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(1)).toBeChecked();
+    expect(await pageY(), "the form moves when the pick changes").toBeCloseTo(before, 0);
+  } while ((await createButton.innerText()) !== "Create a Group Think lobby" && seen.size < 50);
+  expect(seen.size).toBeGreaterThanOrEqual(4);
+
+  // Up goes past the first game to the last.
+  await ann.tap("Previous game");
+  await expect(createButton).not.toHaveText("Create a Group Think lobby");
+  await ann.tap("Next game");
+  await expect(createButton).toHaveText("Create a Group Think lobby");
+
+  // A card above or below can be picked directly, and the arrow keys work too.
+  await expect(cards).toHaveCount(3);
+  await cards.nth(2).click();
+  await expect(createButton).toHaveText("Create a Werewolf lobby");
+  await expect(middle).toBeFocused();
+  await ann.page.keyboard.press("ArrowDown");
+  await expect(createButton).toHaveText("Create a Sketchy Intel lobby");
+  await expect(middle).toBeFocused();
+  await ann.page.keyboard.press("ArrowUp");
+  await expect(createButton).toHaveText("Create a Werewolf lobby");
 });

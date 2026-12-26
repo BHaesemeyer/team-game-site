@@ -106,31 +106,39 @@ input:disabled, select:disabled { opacity: 1; color: var(--mint); }
 .masthead p { max-width: 24rem; font-size: 1.25rem; }
 .masthead h1 { margin: 1rem 0 1.25rem; }
 .games { min-width: 0; margin: 0; padding: 0; border: 0; }
-.games legend { padding: 0; margin-bottom: 1.25rem; }
+.games legend { padding: 0; margin-bottom: 0.75rem; }
 .games h1 { font-size: clamp(2.75rem, 10vw, 4.5rem); letter-spacing: -0.03em; }
-.game-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; }
-.game-tiles label { position: relative; display: grid; cursor: pointer; }
-.game-tiles input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.game-tiles span {
+.chevron { display: grid; place-items: center; width: 100%; background: transparent; color: var(--mint); }
+@media (hover: hover) { .chevron:hover { background: var(--deeper); color: #fff; } }
+.chevron svg { width: 2rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* Every card sits in the middle row, and slides from there by its offset. The spare padding keeps focus rings from being cut off. */
+.reel {
+  --gap: 0.75rem;
   display: grid;
-  align-items: center;
-  min-height: 3.25rem;
-  padding: 0.4rem 0.8rem;
-  border: 2px solid var(--line);
-  border-radius: 0.75rem;
-  color: #fff;
-  font-weight: 700;
-  line-height: 1.15;
+  grid-template: repeat(3, 1fr) / minmax(0, 1fr);
+  gap: var(--gap);
+  margin: 0 -0.4rem;
+  padding: 0.4rem;
+  overflow: hidden;
 }
-.game-tiles label:hover span { border-color: var(--mint); }
-.game-tiles input:checked + span { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
-.game-tiles input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
-/* The details share one grid cell, so it fits the longest and nothing moves when the pick changes. */
-.game-details { display: grid; margin-top: 1.5rem; }
-.game-details > div { grid-area: 1 / 1; display: grid; gap: 0.35rem; align-content: start; visibility: hidden; }
-.game-details > .picked { visibility: visible; }
-.game-name { color: #fff; font-size: 2rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.reel > * { grid-area: 2 / 1; display: grid; }
+.reel-sizer { visibility: hidden; }
+.reel label {
+  position: relative;
+  cursor: pointer;
+  transform: translateY(calc(var(--offset) * (100% + var(--gap))));
+  transition: transform 0.3s ease-out, opacity 0.3s;
+}
+/* Hidden only once it has faded out, but shown at once on the way in, so a quick arrow key doesn't skip it. */
+.reel .offstage { opacity: 0; visibility: hidden; transition: transform 0.3s ease-out, opacity 0.3s, visibility 0s 0.3s; }
+.reel input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.game { display: grid; align-content: center; gap: 0.3rem; padding: 0.9rem 1.25rem 1rem; border: 2px solid var(--line); border-radius: 1.1rem; transition: background 0.3s, border-color 0.3s; }
+.game-name { color: #fff; font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
 .game-players { color: var(--muted); font-size: 0.9375rem; }
+.reel label:hover .game { border-color: var(--mint); }
+.reel input:checked + .game { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.reel input:checked + .game > span { color: inherit; }
+.reel input:focus-visible + .game { outline: 3px solid #fff; outline-offset: 2px; }
 .card { display: grid; gap: 0.9rem; min-width: 0; }
 .card h2 { margin: 0; }
 .name-row { display: flex; gap: 0.75rem; align-items: center; }
