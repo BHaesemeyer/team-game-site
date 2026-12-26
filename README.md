@@ -79,7 +79,7 @@ After that, each push to `main` deploys the site. A deploy briefly disconnects p
 
 ### Custom domain
 
-The site is served at `dungeonsanddegenerates.com`. The domain is set under `routes` in `wrangler.jsonc`, and it must be active in the same Cloudflare account as the Worker. Cloudflare creates the DNS records and certificate when it deploys.
+The site is served at `socialhourshowdown.com`. The old address, `dungeonsanddegenerates.com`, still works. Both are set under `routes` in `wrangler.jsonc`, and a domain must be active in the same Cloudflare account as the Worker. Cloudflare creates the DNS records and certificate when it deploys.
 
 ### Try changes on dev first
 

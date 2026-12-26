@@ -4,6 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "routes": [
+    { "pattern": "socialhourshowdown.com", "custom_domain": true },
+    { "pattern": "www.socialhourshowdown.com", "custom_domain": true },
+    // The old address. Kept so that links people already have still work.
     { "pattern": "dungeonsanddegenerates.com", "custom_domain": true },
     { "pattern": "www.dungeonsanddegenerates.com", "custom_domain": true }
   ],

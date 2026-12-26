@@ -222,6 +222,11 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
               </form>
             `}
       </section>
+      ${!code && html`
+        <p class="support">
+          Enjoying the games? <a href="https://ko-fi.com/degeneratedesigner" target="_blank" rel="noopener">Support the site on Ko-fi</a>
+        </p>
+      `}
     </main>
   `;
 }
