@@ -1,13 +1,13 @@
 /* This game turns the page cobalt, with one bright color for each team. */
-body:has(.around) {
+body:has(.echo) {
   --deep: #1f3a93;
   --deeper: #152a70;
   --line: #5673cf;
   --mint: #e6ecff;
   --muted: #bccaf8;
 }
-.around .team-0 { --team: #8ff0c0; }
-.around .team-1 { --team: #ffb29e; }
+.echo .team-0 { --team: #8ff0c0; }
+.echo .team-1 { --team: #ffb29e; }
 
 /* Slips of paper */
 .cards { display: grid; gap: 0.75rem; }
@@ -40,7 +40,7 @@ input.slip:not([type="radio"]):focus { outline: 4px solid var(--yellow); }
 .got-list li { padding: 0.3rem 0.8rem; border-radius: 0.3rem; background: var(--paper); color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
 
 /* A turn */
-.around:has(.clock) { gap: 1rem; padding-top: 1rem; }
+.echo:has(.clock) { gap: 1rem; padding-top: 1rem; }
 .clock { display: flex; align-items: center; gap: 0.9rem; line-height: 1.25; }
 .clock .timer { min-width: 2ch; }
 .card-up { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.9rem 1.1rem; border-radius: 0.3rem; background: var(--paper); color: var(--ink); }
@@ -50,10 +50,10 @@ input.slip:not([type="radio"]):focus { outline: 4px solid var(--yellow); }
 .speech .bubble { background: var(--paper); font-size: clamp(1.375rem, 5.5vw, 2rem); line-height: 1.15; overflow-wrap: anywhere; }
 .speech .bubble::after { border-top-color: var(--paper); }
 .speech .quiet-bubble { font-weight: 500; opacity: 0.8; }
-.around .answer-row input[readonly] { opacity: 0.7; }
+.echo .answer-row input[readonly] { opacity: 0.7; }
 
 /* Leaves room for the clock, the card and the guesses, so that a drawing fits on a laptop without scrolling. */
-.around .easel, .around > .sketch { width: 100%; max-width: max(20rem, calc((100dvh - 27rem) * 4 / 3)); }
+.echo .easel, .echo > .sketch { width: 100%; max-width: max(20rem, calc((100dvh - 27rem) * 4 / 3)); }
 
 .chat { display: grid; gap: 0.4rem; }
 .chat li { justify-self: start; max-width: 100%; overflow-wrap: anywhere; }

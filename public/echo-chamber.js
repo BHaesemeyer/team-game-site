@@ -23,7 +23,7 @@ const roundRule = (game) =>
     ? "Same phrases, but you can send only one word for each. Make it count."
     : ROUNDS[game.round].rule;
 
-export function WordGetsAround(props) {
+export function EchoChamber(props) {
   const { game, lobby, me } = props;
   const byId = new Map(lobby.players.map((p) => [p.id, p]));
   const shared = {
@@ -32,10 +32,10 @@ export function WordGetsAround(props) {
     myTeam: game.teams ? game.teams.findIndex((team) => team.includes(me)) : -1,
   };
   const Screen = { writing: Writing, teams: Teams, ready: Ready, turn: Turn, over: GameOver }[game.phase];
-  return html`<main class="stage around"><${Screen} ...${shared} /></main>`;
+  return html`<main class="stage echo"><${Screen} ...${shared} /></main>`;
 }
 
-export function WordGetsAroundSettings({ lobby, isHost, configure }) {
+export function EchoChamberSettings({ lobby, isHost, configure }) {
   const { config } = lobby;
   const settings = [
     ["phrasesEach", "Phrases each player writes", PHRASE_CHOICES, String],

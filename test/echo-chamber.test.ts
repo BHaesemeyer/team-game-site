@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { GameContext } from "../src/games/types";
-import { givesAway, isRightGuess, wordGetsAround as game, type WordGetsAroundState } from "../src/games/word-gets-around";
+import { givesAway, isRightGuess, echoChamber as game, type EchoChamberState } from "../src/games/echo-chamber";
 
 const IDS = ["a", "b", "c", "d"];
 const ctx = (ids = IDS, now = 0, away: string[] = []): GameContext => ({
   now,
   players: ids.map((id) => ({ id, active: !away.includes(id) })),
 });
-const send = (s: WordGetsAroundState, id: string, action: { type: string; [k: string]: unknown }, c = ctx()) =>
+const send = (s: EchoChamberState, id: string, action: { type: string; [k: string]: unknown }, c = ctx()) =>
   game.action(s, id, id === "a", { showing: s.showing, ...action }, c);
-const view = (s: WordGetsAroundState, id: string) => game.view(s, id, ctx()) as any;
-const phraseOf = (s: WordGetsAroundState) => s.phrases[s.pile[0]!]!;
-const mateOf = (s: WordGetsAroundState) => s.teams[s.team].find((id) => id !== s.giverId)!;
-const rivalOf = (s: WordGetsAroundState) => s.teams[s.team === 0 ? 1 : 0][0]!;
+const view = (s: EchoChamberState, id: string) => game.view(s, id, ctx()) as any;
+const phraseOf = (s: EchoChamberState) => s.phrases[s.pile[0]!]!;
+const mateOf = (s: EchoChamberState) => s.teams[s.team].find((id) => id !== s.giverId)!;
+const rivalOf = (s: EchoChamberState) => s.teams[s.team === 0 ? 1 : 0][0]!;
 
 const WORDS: Record<string, string[]> = {
   a: ["Star Wars", "Karaoke"], b: ["Tax season", "Pineapple"], c: ["Moon landing", "Bagpipes"], d: ["Lost luggage", "Volcano"],
@@ -30,7 +30,7 @@ function toTurn(config = {}) {
   return s;
 }
 /** Guesses everything left in the round, in as many turns as it's given. */
-function clearRound(s: WordGetsAroundState) {
+function clearRound(s: EchoChamberState) {
   const { round } = s;
   while (s.phase !== "over" && s.round === round) {
     if (s.phase === "ready") send(s, s.giverId, { type: "go" });

@@ -39,12 +39,12 @@ async function clearRound(giver: Player, mate: Player, left: number): Promise<vo
 test("plays all three rounds, with refreshes along the way", async ({ player }) => {
   const everyone = await Promise.all(["Ann", "Bob", "Cat", "Dan"].map(player));
   const [ann, bob, cat, dan] = everyone as [Player, Player, Player, Player];
-  const code = await ann.create("Word Gets Around");
+  const code = await ann.create("Echo Chamber");
   for (const p of [bob, cat, dan]) await p.joinByLink(code);
   await ann.page.getByLabel("Phrases each player writes").selectOption("2");
   await expect(bob.page.getByRole("definition").first()).toHaveText("2");
   for (const p of everyone) await p.expectToFit();
-  await ann.tap("Start Word Gets Around");
+  await ann.tap("Start Echo Chamber");
 
   for (const p of everyone) {
     await expect(p.heading("Write 2 things to guess")).toBeVisible();
@@ -144,11 +144,11 @@ test("plays all three rounds, with refreshes along the way", async ({ player }) 
 test("the turn passes to the other team when time runs out", async ({ player }) => {
   const everyone = await Promise.all(["Ann", "Bob", "Cat", "Dan"].map(player));
   const [ann, ...others] = everyone as [Player, Player, Player, Player];
-  const code = await ann.create("Word Gets Around");
+  const code = await ann.create("Echo Chamber");
   for (const p of others) await p.joinByLink(code);
   await ann.page.getByLabel("Phrases each player writes").selectOption("2");
   await ann.page.getByLabel("Time for each turn").selectOption("30");
-  await ann.tap("Start Word Gets Around");
+  await ann.tap("Start Echo Chamber");
   for (const p of everyone) {
     for (const i of [0, 1]) await p.page.getByLabel(`Phrase ${i + 1}`).fill(PHRASES[p.name]![i]!);
     await p.tap("Add them to the pile");

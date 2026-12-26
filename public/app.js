@@ -210,7 +210,7 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
             `
           : html`
               <button class="primary wide" disabled=${waiting} onClick=${create}>
-                Create a ${gameById(gameId).name} lobby
+                Create ${/^[aeiou]/i.test(gameById(gameId).name) ? "an" : "a"} ${gameById(gameId).name} lobby
               </button>
               <form class="code-row" onSubmit=${(e) => { e.preventDefault(); if (typedCode.length === 4) join(typedCode); }}>
                 <label for="code">Or join a lobby with its code</label>

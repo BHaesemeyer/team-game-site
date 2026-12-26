@@ -3,7 +3,7 @@ import { answerKey } from "./group-think";
 import { isMisspelling } from "./text";
 import type { Game, GameContext } from "./types";
 
-export interface WordGetsAroundConfig {
+export interface EchoChamberConfig {
   /** How many phrases each player writes. */
   phrasesEach: number;
   /** Seconds to write them, or 0 for no timer. */
@@ -27,9 +27,9 @@ export interface Line {
   showing: number;
 }
 
-export interface WordGetsAroundState {
+export interface EchoChamberState {
   phase: "writing" | "teams" | "ready" | "turn" | "over";
-  config: WordGetsAroundConfig;
+  config: EchoChamberConfig;
   written: Record<string, string[]>;
   phrases: string[];
   teams: [string[], string[]];
@@ -114,18 +114,18 @@ export function givesAway(clue: string, phrase: string): boolean {
 }
 
 const activeIds = (ctx: GameContext) => ctx.players.filter((p) => p.active).map((p) => p.id);
-const teamOf = (state: WordGetsAroundState, id: string): Team | null =>
+const teamOf = (state: EchoChamberState, id: string): Team | null =>
   state.teams[0].includes(id) ? 0 : state.teams[1].includes(id) ? 1 : null;
 const otherTeam = (team: Team): Team => (team === 0 ? 1 : 0);
 
-function dealTeams(state: WordGetsAroundState, ctx: GameContext): void {
+function dealTeams(state: EchoChamberState, ctx: GameContext): void {
   const ids = shuffled(activeIds(ctx));
   const half = Math.ceil(ids.length / 2);
   state.teams = [ids.slice(0, half), ids.slice(half)];
 }
 
 /** Puts anyone who has just arrived on the team with fewer people here. */
-function seatNewcomers(state: WordGetsAroundState, ctx: GameContext): boolean {
+function seatNewcomers(state: EchoChamberState, ctx: GameContext): boolean {
   if (state.phase === "writing" || state.phase === "over") return false;
   const here = activeIds(ctx);
   const newcomers = here.filter((id) => teamOf(state, id) === null);
@@ -137,7 +137,7 @@ function seatNewcomers(state: WordGetsAroundState, ctx: GameContext): boolean {
 }
 
 /** Chooses at random among those on the team who have had the fewest turns. */
-function chooseGiver(state: WordGetsAroundState, ctx: GameContext, team: Team, passOver?: string): void {
+function chooseGiver(state: EchoChamberState, ctx: GameContext, team: Team, passOver?: string): void {
   const here = activeIds(ctx);
   const members = (t: Team) => state.teams[t].filter((id) => here.includes(id));
   // Someone alone on a team has nobody to guess for them, so the other team goes again.
@@ -152,12 +152,12 @@ function chooseGiver(state: WordGetsAroundState, ctx: GameContext, team: Team, p
   state.team = teamOf(state, state.giverId) ?? next;
 }
 
-function startRound(state: WordGetsAroundState, round: number): void {
+function startRound(state: EchoChamberState, round: number): void {
   state.round = round;
   state.pile = shuffled(state.phrases.map((_, i) => i));
 }
 
-function finishWriting(state: WordGetsAroundState, ctx: GameContext): boolean {
+function finishWriting(state: EchoChamberState, ctx: GameContext): boolean {
   state.deadline = null;
   const byKey = new Map<string, string>();
   // Two people may write the same thing. It goes in once.
@@ -169,13 +169,13 @@ function finishWriting(state: WordGetsAroundState, ctx: GameContext): boolean {
   return true;
 }
 
-function nextShowing(state: WordGetsAroundState): void {
+function nextShowing(state: EchoChamberState): void {
   state.showing++;
   state.sketch = "";
   state.refused = null;
 }
 
-function endTurn(state: WordGetsAroundState, ctx: GameContext): void {
+function endTurn(state: EchoChamberState, ctx: GameContext): void {
   const finishedRound = state.pile.length === 0;
   state.recap!.finishedRound = finishedRound;
   state.deadline = null;
@@ -192,13 +192,13 @@ function endTurn(state: WordGetsAroundState, ctx: GameContext): void {
 }
 
 function addLine(
-  state: WordGetsAroundState, kind: Line["kind"], by: string, text: string, showing = state.showing,
+  state: EchoChamberState, kind: Line["kind"], by: string, text: string, showing = state.showing,
 ): void {
   state.lines.push({ id: state.nextLine++, kind, by, text, showing });
   state.lines = state.lines.slice(-MAX_LINES);
 }
 
-function score(state: WordGetsAroundState, by: string, ctx: GameContext): void {
+function score(state: EchoChamberState, by: string, ctx: GameContext): void {
   const phrase = state.phrases[state.pile.shift()!]!;
   addLine(state, "got", by, phrase);
   state.points[state.team][state.round]!++;
@@ -207,7 +207,7 @@ function score(state: WordGetsAroundState, by: string, ctx: GameContext): void {
   else nextShowing(state);
 }
 
-function tick(state: WordGetsAroundState, ctx: GameContext): boolean {
+function tick(state: EchoChamberState, ctx: GameContext): boolean {
   let changed = seatNewcomers(state, ctx);
   const timeUp = state.deadline !== null && ctx.now >= state.deadline + LATE_MS;
   const here = activeIds(ctx);
@@ -224,7 +224,7 @@ function tick(state: WordGetsAroundState, ctx: GameContext): boolean {
   return changed;
 }
 
-export const wordGetsAround: Game<WordGetsAroundState, WordGetsAroundConfig> = {
+export const echoChamber: Game<EchoChamberState, EchoChamberConfig> = {
   minPlayers: MIN_PLAYERS,
   defaultConfig: { phrasesEach: 3, writeSeconds: 0, turnSeconds: 90, oneWord: false },
 

@@ -51,7 +51,7 @@ Everyone sees a strange but true fact with a gap in it and makes up a fake answe
 - Each player has three ribbons for the whole game to give to the fakes they like best. Ribbons don't score. At the end, there are awards for fooling the most people, finding the most real answers and winning the most ribbons.
 - The questions are in `src/games/truth-be-sold-questions.ts`, each with the page its fact was checked against.
 
-## Word Gets Around
+## Echo Chamber
 
 Everyone writes a few phrases, and they all go in one pile. Two teams then take turns guessing them, over three rounds that use the same phrases with less and less to go on.
 
@@ -126,7 +126,7 @@ The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-su
 | `public/sketch-raster.js` | Paints a sketch, including the paint bucket, the same way on every screen |
 | `src/games/truth-be-sold.ts` | The rules of Truth Be Sold |
 | `src/games/truth-be-sold-questions.ts` | The facts, answers and spare fakes. Add or remove entries freely, but keep at least 15. |
-| `src/games/word-gets-around.ts` | The rules of Word Gets Around |
+| `src/games/echo-chamber.ts` | The rules of Echo Chamber |
 | `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
 | `public/games.js` | The games on the start page: id, name and description |

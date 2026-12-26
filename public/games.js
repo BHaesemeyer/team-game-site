@@ -26,8 +26,8 @@ export const GAMES = [
     players: "Needs at least 3 players",
   },
   {
-    id: "word-gets-around",
-    name: "Word Gets Around",
+    id: "echo-chamber",
+    name: "Echo Chamber",
     pitch: "Two teams, one pile of phrases, three rounds: say anything, give one clue, then only draw.",
     players: "Needs at least 4 players",
   },
