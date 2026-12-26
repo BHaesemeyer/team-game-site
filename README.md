@@ -11,6 +11,22 @@ Everyone sees the same prompt and writes the answer they think most people will 
 - If several people reach the target in the same round, the highest score wins, and ties share the win.
 - The host sets the points to win (1 to 50) and an optional answer timer.
 
+## Werewolf
+
+A few players are secretly werewolves. Each night they choose someone to attack, and each day the village talks it over and votes someone out. The village wins when every werewolf is out. The werewolves win once they are at least half of those left. The site deals the roles and runs the nights and votes, and the talking happens in the room or on your call.
+
+- It needs at least 4 players. The host picks which roles are in the game, and how many werewolves and masons. Villagers fill the rest. If the roles don't all fit, the lobby says which are left out.
+- **Seer**: checks one player a night. **Doctor**: guards one a night, but not the same one twice in a row.
+- **Hunter**: when they go out, by day or night, they take one player with them.
+- **Witch**: one potion saves the werewolves' victim, and one takes someone out. Each works once a game.
+- **Cupid**: links two lovers on the first night. If one dies, so does the other. A werewolf and a villager in love win together if they are the last two left.
+- **Tanner**: on nobody's side. Being voted out ends the game, and they win alone.
+- **Masons**: two or more villagers who know each other from the start.
+- Everyone taps something at night, so nobody can tell who has a secret role.
+- Votes stay hidden until they're all in. A tie sends nobody out.
+- Players who are out see every role. Anyone who joins mid-game watches until the next one.
+- The host also sets the number of werewolves, whether roles are shown when someone is out, and the timers.
+
 ## Run it locally
 
 Needs Node 22 or later.
@@ -39,6 +55,10 @@ After that, each push to `main` deploys the site. A deploy briefly disconnects p
 
 The site is served at `dungeonsanddegenerates.com`. The domain is set under `routes` in `wrangler.jsonc`, and it must be active in the same Cloudflare account as the Worker. Cloudflare creates the DNS records and certificate when it deploys.
 
+### Try changes on dev first
+
+The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-subdomain>.workers.dev`, with its own lobbies. Other branches get one too, under their own name. Anyone with the link can open it. To turn this on, open the Worker in the Cloudflare dashboard, go to **Settings** > **Build** > **Branch control**, and check **Enable Preview Builds**. The preview command is `npx wrangler preview`.
+
 ## How it's built
 
 | Path | What it does |
@@ -47,6 +67,8 @@ The site is served at `dungeonsanddegenerates.com`. The domain is set under `rou
 | `src/lobby.ts` | One Durable Object per lobby: players, host, reconnects and saving |
 | `src/games/group-think.ts` | The rules of Group Think, with no networking |
 | `src/games/group-think-prompts.ts` | The prompts. Add or remove lines freely. |
+| `src/games/werewolf.ts` | The rules of Werewolf |
+| `public/werewolf-roles.js` | How many of each role a group gets |
 | `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
 | `public/games.js` | The games on the start page: id, name and description |

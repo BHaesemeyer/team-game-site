@@ -156,6 +156,9 @@ input.code:not([type="radio"]) { font-weight: 800; font-size: 1.375rem; letter-s
 .roster { display: grid; gap: 0.6rem; }
 .settings { display: grid; gap: 0.5rem; align-content: start; }
 .settings h2 { margin-bottom: 0.25rem; }
+.summary { display: grid; gap: 0.75rem; margin: 0; }
+.summary dt { color: var(--muted); font-size: 0.9375rem; }
+.summary dd { margin: 0; color: #fff; font-size: 1.125rem; font-weight: 700; }
 .stepper { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; gap: 0.4rem; margin-bottom: 0.5rem; }
 .stepper button { padding: 0; background: var(--line); color: #fff; font-size: 1.375rem; }
 .stepper input:not([type="radio"]) { text-align: center; font-weight: 700; }
