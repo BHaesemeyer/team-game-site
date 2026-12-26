@@ -242,21 +242,53 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
   `;
 }
 
+/**
+ * A vertical carousel that loops. It shows three games, and the middle one is the pick.
+ * `position` keeps counting past either end of GAMES, so cards always slide the way you're going.
+ */
 function GamePicker({ gameId, onPick }) {
+  const [position, setPosition] = useState(() => GAMES.findIndex((g) => g.id === gameId));
+  const gameAt = (at) => GAMES[((at % GAMES.length) + GAMES.length) % GAMES.length];
+  const moveTo = (at) => {
+    setPosition(at);
+    onPick(gameAt(at).id);
+  };
   return html`
     <fieldset class="games">
       <legend><h1>Pick a game</h1></legend>
-      ${GAMES.map((game) => html`
-        <label key=${game.id}>
-          <input type="radio" name="game" checked=${game.id === gameId} onChange=${() => onPick(game.id)} />
-          <span class="game">
-            <span class="game-name">${game.name}</span>
-            <span>${game.pitch}</span>
-            <span class="game-players">${game.players}</span>
-          </span>
-        </label>
-      `)}
+      <${Chevron} label="Previous game" path="M5 15l7-7 7 7" onClick=${() => moveTo(position - 1)} />
+      <div class="reel">
+        ${/* Unseen copies of every card, so the reel is always as tall as the longest needs. */ ""}
+        ${GAMES.map((game) => html`<div key=${game.id} class="reel-sizer" aria-hidden="true"><${GameCard} game=${game} /></div>`)}
+        ${/* One more card waits out of sight at each end, ready to slide in. */ ""}
+        ${[-2, -1, 0, 1, 2].map((offset) => html`
+          <label key=${position + offset} class=${Math.abs(offset) > 1 ? "offstage" : ""} style=${{ "--offset": offset }}>
+            <input type="radio" name="game" checked=${offset === 0} onChange=${() => moveTo(position + offset)} />
+            <${GameCard} game=${gameAt(position + offset)} />
+          </label>
+        `)}
+      </div>
+      <${Chevron} label="Next game" path="M5 9l7 7 7-7" onClick=${() => moveTo(position + 1)} />
+      <p class="sr" role="status">${gameById(gameId).name} picked</p>
     </fieldset>
+  `;
+}
+
+function GameCard({ game }) {
+  return html`
+    <span class="game">
+      <span class="game-name">${game.name}</span>
+      <span>${game.pitch}</span>
+      <span class="game-players">${game.players}</span>
+    </span>
+  `;
+}
+
+function Chevron({ label, path, onClick }) {
+  return html`
+    <button type="button" class="chevron" aria-label=${label} onClick=${onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path} /></svg>
+    </button>
   `;
 }
 
@@ -327,17 +359,19 @@ function Lobby({ lobby, me, isHost, send }) {
   `;
 }
 
-/** Lets the host change the game. Everyone stays in the lobby, and each game keeps its settings. */
+/**
+ * Lets the host change the game. Everyone stays in the lobby, and each game keeps its settings.
+ * `onSwitch` returns false if the message couldn't be sent, and the list goes back to the current game.
+ */
 function GameSwitcher({ gameId, onSwitch }) {
   return html`
-    <section class="switcher" aria-labelledby="switcher-title">
-      <h2 id="switcher-title">Game</h2>
-      <div class="switcher-games">
-        ${GAMES.map((game) => html`
-          <button key=${game.id} aria-pressed=${game.id === gameId} onClick=${() => onSwitch(game.id)}>${game.name}</button>
-        `)}
-      </div>
-      <p class="hint" role="status">${gameById(gameId).pitch}</p>
+    <section class="switcher">
+      <label for="switch-game">Game</label>
+      <select id="switch-game" aria-describedby="switch-game-pitch" value=${gameId}
+        onChange=${(e) => { if (!onSwitch(e.target.value)) e.target.value = gameId; }}>
+        ${GAMES.map((game) => html`<option key=${game.id} value=${game.id}>${game.name}</option>`)}
+      </select>
+      <p id="switch-game-pitch" class="hint" role="status">${gameById(gameId).pitch}</p>
     </section>
   `;
 }
