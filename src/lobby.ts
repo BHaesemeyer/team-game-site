@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { AVATARS } from "../public/avatars.js";
-import { DEFAULT_GAME, rulesFor, type GameId } from "./games";
+import { DEFAULT_GAME, isGameId, rulesFor, type GameId } from "./games";
 import type { GameContext } from "./games/types";
 
 const MAX_PLAYERS = 30;
@@ -29,12 +29,14 @@ interface LobbyState {
   code: string;
   hostId: string | null;
   players: Player[];
-  /** Which game this lobby plays. `config` and `game` belong to it. */
+  /** Which game this lobby plays. `config` and `game` belong to it. The host can switch it. */
   gameId: GameId;
   config: unknown;
   playing: boolean;
   /** The current game, or the last one once it is back to the lobby. */
   game: unknown;
+  /** The settings and last game of games switched away from, so that switching back restores them. */
+  shelved?: Partial<Record<GameId, { config: unknown; game: unknown }>>;
   emptySince: number | null;
 }
 
@@ -175,6 +177,17 @@ export class Lobby extends DurableObject<Env> {
         if (!isHost || state.playing) return false;
         state.config = rules.updateConfig(state.config, message.config);
         return true;
+
+      case "switch": {
+        const next = message.gameId;
+        if (!isHost || state.playing || !isGameId(next) || next === state.gameId) return false;
+        const { [next]: restored, ...others } = state.shelved ?? {};
+        state.shelved = { ...others, [state.gameId]: { config: state.config, game: state.game } };
+        state.gameId = next;
+        state.config = restored?.config ?? rulesFor(next).defaultConfig;
+        state.game = restored?.game ?? null;
+        return true;
+      }
 
       case "start": {
         if (!isHost || state.playing) return false;

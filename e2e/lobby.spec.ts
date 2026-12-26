@@ -43,3 +43,43 @@ test("a wrong code and a missing name are explained", async ({ player }) => {
   await ann.tap("Join");
   await expect(ann.page.getByRole("alert")).toContainText("There's no lobby AEIO.");
 });
+
+test("the host switches the lobby to another game and everyone comes along", async ({ player }) => {
+  const [ann, bob, cat, dan] = await Promise.all(["Ann", "Bob", "Cat", "Dan"].map(player));
+  const everyone = [ann!, bob!, cat!, dan!];
+  const code = await ann!.create("Group Think");
+  await bob!.joinByLink(code);
+  await cat!.joinByLink(code);
+  await dan!.joinByLink(code);
+
+  // Play some Group Think first, then go back to the lobby.
+  await ann!.tap("More points");
+  await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
+  await ann!.tap("Start Group Think");
+  await expect(bob!.page.getByLabel("What will most people say?")).toBeVisible();
+  await expect(ann!.button("Werewolf")).toHaveCount(0);
+  await ann!.tap("End game");
+  await ann!.tap("End it for everyone?");
+
+  await expect(ann!.button("Group Think")).toHaveAttribute("aria-pressed", "true");
+  await expect(bob!.button("Werewolf")).toHaveCount(0);
+  await ann!.tap("Werewolf");
+  for (const p of everyone) {
+    await expect(p.heading("Werewolf settings")).toBeVisible();
+    await expect(p.heading("Players (4)")).toBeVisible();
+    await p.expectToFit();
+  }
+  await ann!.tap("Start Werewolf");
+  await expect(dan!.heading("Your secret role")).toBeVisible();
+  await ann!.tap("End game");
+  await ann!.tap("End it for everyone?");
+
+  await ann!.tap("Sketchy Intel");
+  await expect(dan!.heading("Sketchy Intel settings")).toBeVisible();
+  await dan!.page.reload();
+  await expect(dan!.heading("Sketchy Intel settings")).toBeVisible();
+
+  // Switching back finds the settings as they were left.
+  await ann!.tap("Group Think");
+  await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
+});

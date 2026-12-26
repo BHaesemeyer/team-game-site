@@ -138,6 +138,44 @@ it("records which game a lobby is for", async () => {
   expect((await create('{"game":7}')).status).toBe(400);
 });
 
+it("lets the host switch games between games, keeping the players and each game's settings", async () => {
+  const code = await createLobby();
+  const ann = await Client.join(code, { name: "Ann", avatar: "🦊" });
+  const bob = await Client.join(code, { name: "Bob", avatar: "🐸" });
+  await vi.waitFor(() => expect(ann.lobby.players).toHaveLength(2));
+  const { players } = ann.lobby;
+  const switchTo = async (gameId: string) => {
+    ann.send({ type: "switch", gameId });
+    await vi.waitFor(() => expect(bob.lobby.gameId).toBe(gameId));
+  };
+
+  // Only a known game, only from the host, and not while one is being played.
+  bob.send({ type: "switch", gameId: "werewolf" });
+  ann.send({ type: "switch", gameId: "toString" });
+  ann.send({ type: "config", config: { targetScore: 3 } });
+  ann.send({ type: "start" });
+  await vi.waitFor(() => expect(bob.lobby.game).not.toBeNull());
+  const firstPrompt = bob.lobby.game.prompt;
+  ann.send({ type: "switch", gameId: "werewolf" });
+  ann.send({ type: "end" });
+  await vi.waitFor(() => expect(bob.lobby.game).toBeNull());
+  expect(bob.lobby).toMatchObject({ gameId: "group-think", config: { targetScore: 3 } });
+
+  await switchTo("werewolf");
+  expect(bob.lobby).toMatchObject({ code, hostId: ann.id, players, minPlayers: 4, game: null });
+  expect(bob.lobby.config).not.toHaveProperty("targetScore");
+  expect(await (await call(`/api/lobbies/${code}`)).json()).toEqual({ code, game: "werewolf" });
+  ann.send({ type: "start" });
+
+  await switchTo("sketchy-intel");
+  await switchTo("group-think");
+  expect(bob.lobby.config.targetScore).toBe(3);
+  ann.send({ type: "start" });
+  await vi.waitFor(() => expect(bob.lobby.game).toMatchObject({ round: 1, scores: { [ann.id]: 0 } }));
+  // It remembers which prompts this lobby has seen.
+  expect(bob.lobby.game.prompt).not.toBe(firstPrompt);
+});
+
 it("treats a lobby saved before there was a choice as Group Think", async () => {
   const code = await createLobby();
   const stub = env.LOBBY.getByName(code);

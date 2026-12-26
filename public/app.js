@@ -217,7 +217,7 @@ function Home({ code, notice, connecting, onNotice, onEnter, onForgetCode }) {
                   aria-describedby="code-hint" value=${typedCode} maxlength="4"
                   onInput=${(e) => { const next = cleanCode(e.target.value); e.target.value = next; setTypedCode(next); }} />
                 <button class="secondary" disabled=${waiting || typedCode.length !== 4}>Join</button>
-                <p id="code-hint" class="hint">You'll play whichever game that lobby is for.</p>
+                <p id="code-hint" class="hint">You'll play whichever game the host has chosen.</p>
               </form>
             `}
       </section>
@@ -276,6 +276,9 @@ function Lobby({ lobby, me, isHost, send }) {
         <h1 class="big-code">${lobby.code}</h1>
         <${CopyLink} />
       </section>
+      ${isHost
+        ? html`<${GameSwitcher} gameId=${lobby.gameId} onSwitch=${(gameId) => send({ type: "switch", gameId })} />`
+        : html`<p class="now-playing" role="status"><strong>${game.name}</strong> ${game.pitch}</p>`}
       <div class="columns">
         <section>
           <h2>Players (${lobby.players.length})</h2>
@@ -304,6 +307,21 @@ function Lobby({ lobby, me, isHost, send }) {
           `
         : html`<p class="hint">Waiting for the host to start.</p>`}
     </main>
+  `;
+}
+
+/** Lets the host change the game. Everyone stays in the lobby, and each game keeps its settings. */
+function GameSwitcher({ gameId, onSwitch }) {
+  return html`
+    <section class="switcher" aria-labelledby="switcher-title">
+      <h2 id="switcher-title">Game</h2>
+      <div class="switcher-games">
+        ${GAMES.map((game) => html`
+          <button key=${game.id} aria-pressed=${game.id === gameId} onClick=${() => onSwitch(game.id)}>${game.name}</button>
+        `)}
+      </div>
+      <p class="hint" role="status">${gameById(gameId).pitch}</p>
+    </section>
   `;
 }
 
