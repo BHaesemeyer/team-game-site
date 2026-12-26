@@ -1,8 +1,8 @@
-import { QUESTIONS, type Question } from "./faux-real-questions";
+import { QUESTIONS, type Question } from "./truth-be-sold-questions";
 import { answerKey } from "./group-think";
 import type { Game, GameContext } from "./types";
 
-export interface FauxRealConfig {
+export interface TruthBeSoldConfig {
   rounds: number;
   /** Seconds to write a fake, or 0 for no timer. */
   writeSeconds: number;
@@ -24,9 +24,9 @@ export interface Pick {
   certain: boolean;
 }
 
-export interface FauxRealState {
+export interface TruthBeSoldState {
   phase: "writing" | "picking" | "reveal" | "over";
-  config: FauxRealConfig;
+  config: TruthBeSoldConfig;
   round: number;
   question: Question;
   usedPrompts: string[];
@@ -104,11 +104,11 @@ function tidy(text: string): string {
   return bare || clean;
 }
 
-function setDeadline(state: FauxRealState, seconds: number, ctx: GameContext): void {
+function setDeadline(state: TruthBeSoldState, seconds: number, ctx: GameContext): void {
   state.deadline = seconds ? ctx.now + seconds * 1000 : null;
 }
 
-function dealQuestion(state: FauxRealState, ctx: GameContext): void {
+function dealQuestion(state: TruthBeSoldState, ctx: GameContext): void {
   let unused = QUESTIONS.filter((q) => !state.usedPrompts.includes(q.prompt));
   if (unused.length === 0) {
     const last = state.usedPrompts.at(-1)!;
@@ -127,7 +127,7 @@ function dealQuestion(state: FauxRealState, ctx: GameContext): void {
   setDeadline(state, state.config.writeSeconds, ctx);
 }
 
-function openPicking(state: FauxRealState, ctx: GameContext): void {
+function openPicking(state: TruthBeSoldState, ctx: GameContext): void {
   const fakes = new Map<string, Exhibit>();
   for (const [playerId, text] of Object.entries(state.fakes)) {
     const key = answerKey(text);
@@ -144,7 +144,7 @@ function openPicking(state: FauxRealState, ctx: GameContext): void {
   setDeadline(state, state.config.pickSeconds, ctx);
 }
 
-function reveal(state: FauxRealState): void {
+function reveal(state: TruthBeSoldState): void {
   for (const [playerId, { exhibit, certain }] of Object.entries(state.picks)) {
     const { real, authors } = state.exhibits[exhibit]!;
     if (real) {
@@ -163,12 +163,12 @@ function reveal(state: FauxRealState): void {
   state.deadline = null;
 }
 
-function advance(state: FauxRealState, ctx: GameContext): void {
+function advance(state: TruthBeSoldState, ctx: GameContext): void {
   if (state.phase === "writing") openPicking(state, ctx);
   else reveal(state);
 }
 
-function advanceIfReady(state: FauxRealState, ctx: GameContext): boolean {
+function advanceIfReady(state: TruthBeSoldState, ctx: GameContext): boolean {
   if (state.phase !== "writing" && state.phase !== "picking") return false;
   const sent = state.phase === "writing" ? state.fakes : state.picks;
   const timeUp = state.deadline !== null && ctx.now >= state.deadline + LATE_MS;
@@ -179,7 +179,7 @@ function advanceIfReady(state: FauxRealState, ctx: GameContext): boolean {
   return true;
 }
 
-function ribbonsLeft(state: FauxRealState, playerId: string): number {
+function ribbonsLeft(state: TruthBeSoldState, playerId: string): number {
   return RIBBONS_EACH - (state.ribbonsUsed[playerId] ?? 0) - (state.ribbons[playerId] === undefined ? 0 : 1);
 }
 
@@ -189,7 +189,7 @@ function leaders(totals: Record<string, number>, ctx: GameContext) {
   return { count, playerIds: count ? ctx.players.filter((p) => totals[p.id] === count).map((p) => p.id) : [] };
 }
 
-export const fauxReal: Game<FauxRealState, FauxRealConfig> = {
+export const truthBeSold: Game<TruthBeSoldState, TruthBeSoldConfig> = {
   minPlayers: 3,
   defaultConfig: { rounds: 8, writeSeconds: 0, pickSeconds: 0 },
 
@@ -203,7 +203,7 @@ export const fauxReal: Game<FauxRealState, FauxRealConfig> = {
   },
 
   start(config, ctx, previous) {
-    const state: FauxRealState = {
+    const state: TruthBeSoldState = {
       phase: "writing",
       config,
       round: 1,

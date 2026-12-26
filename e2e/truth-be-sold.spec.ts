@@ -2,7 +2,7 @@ import { expect, test, type Player } from "./players";
 
 async function fake(player: Player, text: string): Promise<void> {
   await player.page.getByLabel("Fill the gap").fill(text);
-  await player.tap("Hang it up");
+  await player.tap("Sell it");
 }
 
 test("plays to the awards, with refreshes along the way", async ({ player }) => {
@@ -11,13 +11,13 @@ test("plays to the awards, with refreshes along the way", async ({ player }) => 
   const cat = await player("Cat");
   const everyone = [ann, bob, cat];
 
-  const code = await ann.create("Faux Real");
+  const code = await ann.create("Truth Be Sold");
   await bob.joinByLink(code);
   await cat.joinByCode(code);
   await ann.page.getByLabel("Questions").selectOption("5");
   await expect(bob.page.getByRole("definition").first()).toHaveText("5");
   for (const p of everyone) await p.expectToFit();
-  await ann.tap("Start Faux Real");
+  await ann.tap("Start Truth Be Sold");
 
   for (let round = 1; round <= 5; round++) {
     // Made-up words, so they can't match an answer.

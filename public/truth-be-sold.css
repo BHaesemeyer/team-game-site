@@ -1,12 +1,12 @@
-/* This game turns the page into a gallery at night: dark walls, white cards and gilt frames. */
-body:has(.faux) {
+/* This game turns the page into an auction house at night: dark walls, white cards and gilt frames. */
+body:has(.sold) {
   --deep: #2a2724;
   --deeper: #191715;
   --line: #5c544c;
   --mint: #ece5da;
   --muted: #b9aea0;
 }
-.faux { --card: #fbf8f2; --gilt: #d9a441; }
+.sold { --card: #fbf8f2; --gilt: #d9a441; }
 
 .fact { font-size: clamp(1.75rem, 6vw, 3rem); line-height: 1.15; }
 .gap-group { white-space: nowrap; }

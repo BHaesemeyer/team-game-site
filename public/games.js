@@ -20,8 +20,8 @@ export const GAMES = [
     players: "Needs at least 4 players",
   },
   {
-    id: "faux-real",
-    name: "Faux Real",
+    id: "truth-be-sold",
+    name: "Truth Be Sold",
     pitch: "Forge an answer to a strange but true fact, then spot the real one among the fakes.",
     players: "Needs at least 3 players",
   },

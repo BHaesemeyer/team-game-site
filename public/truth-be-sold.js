@@ -6,7 +6,7 @@ const ROUND_CHOICES = [5, 8, 10, 15];
 const WRITE_CHOICES = [0, 30, 45, 60, 90, 120];
 const PICK_CHOICES = [0, 15, 20, 30, 45, 60];
 
-export function FauxReal(props) {
+export function TruthBeSold(props) {
   const { game } = props;
   // Naming the question and phase lets the server drop anything sent too late.
   const act = (action) => props.act({ prompt: game.prompt, phase: game.phase, ...action });
@@ -14,7 +14,7 @@ export function FauxReal(props) {
   return html`<${Screen} key=${`${game.round}:${game.prompt}`} ...${props} act=${act} />`;
 }
 
-export function FauxRealSettings({ lobby, isHost, configure }) {
+export function TruthBeSoldSettings({ lobby, isHost, configure }) {
   const { config } = lobby;
   const timerLabel = (s) => (s ? `${s} seconds` : "No limit");
   if (!isHost) {
@@ -94,7 +94,7 @@ function Writing(props) {
   const secondsLeft = useCountdown(game.deadline, clockOffset, () => latest.current.open && submit());
 
   return html`
-    <main class="stage faux">
+    <main class="stage sold">
       <${Prompt} game=${game} />
       <${Timer} seconds=${secondsLeft} />
       ${open
@@ -109,7 +109,7 @@ function Writing(props) {
               <div class="answer-row">
                 <input id="fake" autocomplete="off" autofocus enterkeyhint="send" maxlength=${MAX_FAKE_LENGTH}
                   value=${text} onInput=${(e) => setText(e.target.value)} />
-                <button class="primary" disabled=${!text.trim()}>Hang it up</button>
+                <button class="primary" disabled=${!text.trim()}>Sell it</button>
               </div>
             </form>
           `
@@ -141,7 +141,7 @@ function Picking(props) {
   const sentHere = game.myPick !== null && game.myPick.exhibit === choice;
 
   return html`
-    <main class="stage faux">
+    <main class="stage sold">
       <${Prompt} game=${game} />
       <${Timer} seconds=${secondsLeft} />
       <p class="verdict">Only one of these is real. Which one?</p>
@@ -187,7 +187,7 @@ function Reveal({ game, lobby, me, isHost, act }) {
   if (gained) verdict += ` ${signed(gained)} ${Math.abs(gained) === 1 ? "point" : "points"} this round.`;
 
   return html`
-    <main class="stage faux" style=${{ "--last": game.exhibits.length }}>
+    <main class="stage sold" style=${{ "--last": game.exhibits.length }}>
       <${Prompt} game=${game} />
       <ul class="exhibits opened">
         ${game.exhibits.map((e, i) => {
@@ -255,7 +255,7 @@ function GameOver({ game, lobby, me, isHost, send }) {
   const names = (players) => new Intl.ListFormat("en").format(players.map((p) => p.name));
   const winners = playersIn(game.winners);
   return html`
-    <main class="stage faux">
+    <main class="stage sold">
       <p class="round">Finished after ${game.round} questions</p>
       <div class="podium">${winners.map((p) => html`<${Avatar} key=${p.id} avatar=${p.avatar} size="huge" />`)}</div>
       <h1 class="prompt">${names(winners)} ${winners.length === 1 ? "wins" : "win"}!</h1>

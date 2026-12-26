@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fauxReal, isTooClose, type FauxRealState } from "../src/games/faux-real";
-import { QUESTIONS, type Question } from "../src/games/faux-real-questions";
+import { truthBeSold, isTooClose, type TruthBeSoldState } from "../src/games/truth-be-sold";
+import { QUESTIONS, type Question } from "../src/games/truth-be-sold-questions";
 import type { GameContext } from "../src/games/types";
 
 const ctx = (ids: string[], now = 0, away: string[] = []): GameContext => ({
@@ -12,15 +12,15 @@ const QUESTION: Question = {
   decoys: ["chalk", "cork", "bread"], source: "",
 };
 
-function begin(ids: string[], config = {}): { state: FauxRealState; players: GameContext } {
+function begin(ids: string[], config = {}): { state: TruthBeSoldState; players: GameContext } {
   const players = ctx(ids);
-  const state = fauxReal.start(fauxReal.updateConfig(fauxReal.defaultConfig, config), players, null);
+  const state = truthBeSold.start(truthBeSold.updateConfig(truthBeSold.defaultConfig, config), players, null);
   state.question = QUESTION;
   return { state, players };
 }
-const send = (state: FauxRealState, id: string, action: { type: string; [k: string]: unknown }, c: GameContext) =>
-  fauxReal.action(state, id, id === "a", { prompt: state.question.prompt, phase: state.phase, ...action }, c);
-const find = (state: FauxRealState, text: string) => state.exhibits.findIndex((e) => e.text === text);
+const send = (state: TruthBeSoldState, id: string, action: { type: string; [k: string]: unknown }, c: GameContext) =>
+  truthBeSold.action(state, id, id === "a", { prompt: state.question.prompt, phase: state.phase, ...action }, c);
+const find = (state: TruthBeSoldState, text: string) => state.exhibits.findIndex((e) => e.text === text);
 
 /** a, b and c write "sand", "rock" and "foam". */
 function toPicking(config = {}) {
@@ -30,7 +30,7 @@ function toPicking(config = {}) {
   send(game.state, "c", { type: "fake", text: "foam" }, game.players);
   return game;
 }
-const pick = (state: FauxRealState, id: string, text: string, certain: boolean, c: GameContext) =>
+const pick = (state: TruthBeSoldState, id: string, text: string, certain: boolean, c: GameContext) =>
   send(state, id, { type: "pick", exhibit: find(state, text), certain }, c);
 
 describe("writing", () => {
@@ -38,8 +38,8 @@ describe("writing", () => {
     const { state, players } = begin(["a", "b", "c"]);
     send(state, "b", { type: "fake", text }, players);
     expect(state.fakes).toEqual({});
-    expect(fauxReal.view(state, "b", players)).toMatchObject({ tooClose: text.replace(/^the /, ""), myFake: null });
-    expect(fauxReal.view(state, "c", players)).toMatchObject({ tooClose: null });
+    expect(truthBeSold.view(state, "b", players)).toMatchObject({ tooClose: text.replace(/^the /, ""), myFake: null });
+    expect(truthBeSold.view(state, "c", players)).toMatchObject({ tooClose: null });
   });
 
   it("accepts a fake that shares only part of the answer", () => {
@@ -65,8 +65,8 @@ describe("writing", () => {
   it("moves on without players who are away, and when time runs out", () => {
     const { state } = begin(["a", "b", "c"], { writeSeconds: 30, pickSeconds: 15 });
     state.deadline = 30_000;
-    expect(fauxReal.tick(state, ctx(["a", "b", "c"], 30_000))).toBe(false);
-    expect(fauxReal.tick(state, ctx(["a", "b", "c"], fauxReal.nextTick(state)!))).toBe(true);
+    expect(truthBeSold.tick(state, ctx(["a", "b", "c"], 30_000))).toBe(false);
+    expect(truthBeSold.tick(state, ctx(["a", "b", "c"], truthBeSold.nextTick(state)!))).toBe(true);
     expect(state.phase).toBe("picking");
     const away = ctx(["a", "b", "c"], 0, ["c"]);
     pick(state, "a", "Swiss cheese", false, away);
@@ -78,12 +78,12 @@ describe("writing", () => {
 describe("picking", () => {
   it("doesn't tell players which answer is real or who wrote the others", () => {
     const { state, players } = toPicking();
-    const view = fauxReal.view(state, "b", players) as any;
+    const view = truthBeSold.view(state, "b", players) as any;
     expect(view.exhibits).toHaveLength(5);
     for (const e of view.exhibits) expect(Object.keys(e)).toEqual(["id", "text", "mine"]);
     expect(view.exhibits.filter((e: any) => e.mine).map((e: any) => e.text)).toEqual(["ROCK"]);
     pick(state, "a", "rock", true, players);
-    expect(JSON.stringify(fauxReal.view(state, "b", players))).not.toContain("certain");
+    expect(JSON.stringify(truthBeSold.view(state, "b", players))).not.toContain("certain");
   });
 
   it("refuses your own fake and answers that don't exist", () => {
@@ -99,7 +99,7 @@ describe("picking", () => {
     pick(state, "c", "sand", true, players);
     expect(state.phase).toBe("reveal");
     expect(state.gained).toEqual({ a: 4 + 1 + 2, c: -2 });
-    const view = fauxReal.view(state, "a", players) as any;
+    const view = truthBeSold.view(state, "a", players) as any;
     expect(view.scores).toEqual({ a: 7, b: 0, c: -2 });
     expect(view.exhibits.at(-1)).toMatchObject({ real: true, text: "SWISS CHEESE" });
   });
@@ -128,7 +128,7 @@ describe("ribbons", () => {
     const { state, players } = toReveal();
     state.ribbonsUsed.a = 2;
     send(state, "a", { type: "ribbon", exhibit: find(state, "rock") }, players);
-    expect(fauxReal.view(state, "a", players)).toMatchObject({ ribbonsLeft: 0 });
+    expect(truthBeSold.view(state, "a", players)).toMatchObject({ ribbonsLeft: 0 });
     expect(send(state, "a", { type: "ribbon", exhibit: find(state, "foam") }, players)).toBe(true);
     state.ribbonsUsed.b = 3;
     expect(send(state, "b", { type: "ribbon", exhibit: find(state, "foam") }, players)).toBe(false);
@@ -150,7 +150,7 @@ it("plays every question, then names the winners and awards", () => {
     // A double tap does nothing.
     expect(send(state, "a", next, players)).toBe(false);
   }
-  expect(fauxReal.view(state, "b", players)).toMatchObject({
+  expect(truthBeSold.view(state, "b", players)).toMatchObject({
     phase: "over",
     scores: { a: 10, b: 0, c: 15 },
     winners: ["c"],
@@ -164,18 +164,18 @@ it("plays every question, then names the winners and awards", () => {
 
 it("remembers which questions a lobby has seen, and drops answers to a skipped one", () => {
   const players = ctx(["a", "b", "c"]);
-  const first = fauxReal.start(fauxReal.defaultConfig, players, null);
+  const first = truthBeSold.start(truthBeSold.defaultConfig, players, null);
   const { prompt } = first.question;
   send(first, "a", { type: "skip" }, players);
   expect(first.question.prompt).not.toBe(prompt);
   expect(send(first, "b", { type: "fake", text: "x", prompt }, players)).toBe(false);
-  expect(fauxReal.start(fauxReal.defaultConfig, players, first).usedPrompts).toHaveLength(3);
+  expect(truthBeSold.start(truthBeSold.defaultConfig, players, first).usedPrompts).toHaveLength(3);
 });
 
 it("keeps settings within limits", () => {
-  const base = fauxReal.defaultConfig;
-  expect(fauxReal.updateConfig(base, { rounds: 99, writeSeconds: 7, pickSeconds: 30 })).toEqual({ ...base, pickSeconds: 30 });
-  expect(fauxReal.updateConfig(base, null)).toEqual(base);
+  const base = truthBeSold.defaultConfig;
+  expect(truthBeSold.updateConfig(base, { rounds: 99, writeSeconds: 7, pickSeconds: 30 })).toEqual({ ...base, pickSeconds: 30 });
+  expect(truthBeSold.updateConfig(base, null)).toEqual(base);
 });
 
 describe("questions", () => {

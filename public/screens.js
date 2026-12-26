@@ -1,4 +1,4 @@
-import { FauxReal, FauxRealSettings } from "./faux-real.js";
+import { TruthBeSold, TruthBeSoldSettings } from "./truth-be-sold.js";
 import { GroupThink, GroupThinkSettings } from "./group-think.js";
 import { SketchyIntel, SketchyIntelSettings } from "./sketchy-intel.js";
 import { Werewolf, WerewolfSettings } from "./werewolf.js";
@@ -11,5 +11,5 @@ export const SCREENS = {
   "group-think": { Play: GroupThink, Settings: GroupThinkSettings },
   werewolf: { Play: Werewolf, Settings: WerewolfSettings },
   "sketchy-intel": { Play: SketchyIntel, Settings: SketchyIntelSettings },
-  "faux-real": { Play: FauxReal, Settings: FauxRealSettings },
+  "truth-be-sold": { Play: TruthBeSold, Settings: TruthBeSoldSettings },
 };
