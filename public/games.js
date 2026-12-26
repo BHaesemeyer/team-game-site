@@ -13,4 +13,10 @@ export const GAMES = [
     pitch: "Find the werewolves before they pick off the village.",
     players: "Needs at least 4 players",
   },
+  {
+    id: "sketchy-intel",
+    name: "Sketchy Intel",
+    pitch: "Draw it, guess it, pass it on. Then see how badly the message got mangled.",
+    players: "Needs at least 4 players",
+  },
 ];
