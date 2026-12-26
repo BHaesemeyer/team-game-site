@@ -1,5 +1,5 @@
 import { html, useRef, useState } from "./vendor/preact-htm.js";
-import { Avatar, NumberSetting, Person, useCountdown } from "./ui.js";
+import { Avatar, NumberSetting, Person, SettingsSummary, useCountdown } from "./ui.js";
 
 const MAX_ANSWER_LENGTH = 60;
 const TIMER_CHOICES = [0, 15, 30, 45, 60, 90, 120];
@@ -15,15 +15,21 @@ export function GroupThink(props) {
 
 export function GroupThinkSettings({ lobby, isHost, configure }) {
   const { config } = lobby;
-  const disabled = !isHost;
+  const timerLabel = (s) => (s ? `${s} seconds` : "No limit");
+  if (!isHost) {
+    return html`<${SettingsSummary} rows=${[
+      ["Points to win", config.targetScore],
+      ["Time to answer", timerLabel(config.timerSeconds)],
+    ]} />`;
+  }
   return html`
     <label for="target">Points to win</label>
-    <${NumberSetting} id="target" unit="points" value=${config.targetScore} min=${1} max=${50} disabled=${disabled}
+    <${NumberSetting} id="target" unit="points" value=${config.targetScore} min=${1} max=${50}
       onChange=${(n) => configure({ targetScore: n })} />
     <label for="timer">Time to answer</label>
-    <select id="timer" disabled=${disabled} value=${String(config.timerSeconds)}
+    <select id="timer" value=${String(config.timerSeconds)}
       onChange=${(e) => configure({ timerSeconds: Number(e.target.value) })}>
-      ${TIMER_CHOICES.map((s) => html`<option key=${s} value=${String(s)}>${s ? `${s} seconds` : "No limit"}</option>`)}
+      ${TIMER_CHOICES.map((s) => html`<option key=${s} value=${String(s)}>${timerLabel(s)}</option>`)}
     </select>
   `;
 }

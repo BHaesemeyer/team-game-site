@@ -22,8 +22,17 @@ export function Person({ player, me, host, children }) {
   `;
 }
 
+/** Settings as plain text, for players who can't change them. `rows` holds [label, value] pairs. */
+export function SettingsSummary({ rows }) {
+  return html`
+    <dl class="summary">
+      ${rows.map(([label, value]) => html`<div key=${label}><dt>${label}</dt><dd>${value}</dd></div>`)}
+    </dl>
+  `;
+}
+
 /** A whole number with − and + buttons. `unit` names what it counts, for screen readers. */
-export function NumberSetting({ id, unit, value, min, max, disabled, onChange }) {
+export function NumberSetting({ id, unit, value, min, max, onChange }) {
   const [draft, setDraft] = useState(null);
   const commit = () => {
     const n = Math.round(Number(draft));
@@ -32,11 +41,11 @@ export function NumberSetting({ id, unit, value, min, max, disabled, onChange })
   };
   return html`
     <div class="stepper">
-      <button aria-label=${`Fewer ${unit}`} disabled=${disabled || value <= min} onClick=${() => onChange(value - 1)}>−</button>
-      <input id=${id} inputmode="numeric" disabled=${disabled} value=${draft ?? value}
+      <button aria-label=${`Fewer ${unit}`} disabled=${value <= min} onClick=${() => onChange(value - 1)}>−</button>
+      <input id=${id} inputmode="numeric" value=${draft ?? value}
         onInput=${(e) => setDraft(e.target.value)} onBlur=${commit}
         onKeyDown=${(e) => e.key === "Enter" && e.target.blur()} />
-      <button aria-label=${`More ${unit}`} disabled=${disabled || value >= max} onClick=${() => onChange(value + 1)}>+</button>
+      <button aria-label=${`More ${unit}`} disabled=${value >= max} onClick=${() => onChange(value + 1)}>+</button>
     </div>
   `;
 }

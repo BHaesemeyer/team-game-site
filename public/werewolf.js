@@ -1,5 +1,5 @@
 import { html, useRef, useState } from "./vendor/preact-htm.js";
-import { Avatar, useCountdown } from "./ui.js";
+import { Avatar, SettingsSummary, useCountdown } from "./ui.js";
 import { leftOutRoles, maxWerewolves, MIN_MASONS, OPTIONAL_ROLES, roleCounts } from "./werewolf-roles.js";
 
 const DISCUSSION_CHOICES = [0, 60, 120, 180, 300, 480];
@@ -83,17 +83,34 @@ export function Werewolf(props) {
 
 export function WerewolfSettings({ lobby, isHost, configure }) {
   const { config } = lobby;
-  const disabled = !isHost;
   const players = lobby.players.filter((p) => p.connected).length;
   const group = Math.max(players, MIN_PLAYERS);
   const most = maxWerewolves(group);
   const counts = roleCounts(group, config);
   const leftOut = leftOutRoles(group, config);
-  const timer = (id, label, key, choices, none) => html`
+  const talkLabel = (s) => (s ? duration(s) : "Until the host calls the vote");
+  const turnLabel = (s) => (s ? duration(s) : "No limit");
+
+  // Everyone else sees plain text, and only the roles that will be dealt.
+  if (!isHost) {
+    return html`
+      <${SettingsSummary} rows=${[
+        ["Time to talk", talkLabel(config.discussionSeconds)],
+        ["Time for each night and vote", turnLabel(config.turnSeconds)],
+        ["Roles of players who are out", config.revealRoles ? "Shown to everyone" : "Kept secret"],
+      ]} />
+      <section class="roles">
+        <h3>Roles for ${group} players</h3>
+        ${Object.keys(ROLES).filter((id) => counts[id]).map((id) => html`<${RoleCount} key=${id} role=${ROLES[id]} count=${counts[id]} />`)}
+      </section>
+    `;
+  }
+
+  const timer = (id, label, key, choices, describe) => html`
     <label for=${id}>${label}</label>
-    <select id=${id} disabled=${disabled} value=${String(config[key])}
+    <select id=${id} value=${String(config[key])}
       onChange=${(e) => configure({ [key]: Number(e.target.value) })}>
-      ${choices.map((s) => html`<option key=${s} value=${String(s)}>${s ? duration(s) : none}</option>`)}
+      ${choices.map((s) => html`<option key=${s} value=${String(s)}>${describe(s)}</option>`)}
     </select>
   `;
   const toggle = (key, label) => html`
@@ -103,8 +120,9 @@ export function WerewolfSettings({ lobby, isHost, configure }) {
       <span>${label}</span>
     </label>
   `;
-  // Everyone else sees only the roles that will be dealt, so nothing that is switched off.
-  const hostControls = () => html`
+  return html`
+    ${timer("discussion", "Time to talk", "discussionSeconds", DISCUSSION_CHOICES, talkLabel)}
+    ${timer("turn", "Time for each night and vote", "turnSeconds", TURN_CHOICES, turnLabel)}
     ${toggle("revealRoles", "Show a player's role when they're out")}
     <fieldset class="roles">
       <legend>Roles for ${group} players</legend>
@@ -122,17 +140,6 @@ export function WerewolfSettings({ lobby, isHost, configure }) {
     </fieldset>
     ${leftOut.length > 0 && html`
       <p class="notice">No room for the ${list(leftOut.map((id) => (ROLES[id].plural ?? ROLES[id].name).toLowerCase()))} with ${group} players. Switch another role off, or get more people in.</p>
-    `}
-  `;
-  return html`
-    ${timer("discussion", "Time to talk", "discussionSeconds", DISCUSSION_CHOICES, "Until the host calls the vote")}
-    ${timer("turn", "Time for each night and vote", "turnSeconds", TURN_CHOICES, "No limit")}
-    ${isHost ? hostControls() : html`
-      <p>${config.revealRoles ? "A player's role is shown when they're out." : "Roles stay secret when players are out."}</p>
-      <section class="roles">
-        <h3>Roles for ${group} players</h3>
-        ${Object.keys(ROLES).filter((id) => counts[id]).map((id) => html`<${RoleCount} key=${id} role=${ROLES[id]} count=${counts[id]} />`)}
-      </section>
     `}
   `;
 }
