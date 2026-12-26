@@ -105,18 +105,40 @@ input:disabled, select:disabled { opacity: 1; color: var(--mint); }
 .masthead h1 { font-size: clamp(3.5rem, 15vw, 7.5rem); line-height: 0.85; letter-spacing: -0.04em; color: var(--yellow); }
 .masthead p { max-width: 24rem; font-size: 1.25rem; }
 .masthead h1 { margin: 1rem 0 1.25rem; }
-.games { display: grid; gap: 0.75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-.games legend { padding: 0; margin-bottom: 1.25rem; }
+.games { min-width: 0; margin: 0; padding: 0; border: 0; }
+.games legend { padding: 0; margin-bottom: 0.75rem; }
 .games h1 { font-size: clamp(2.75rem, 10vw, 4.5rem); letter-spacing: -0.03em; }
-.games label { position: relative; cursor: pointer; }
-.games input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.game { display: grid; gap: 0.35rem; padding: 1.1rem 1.25rem 1.2rem; border: 2px solid var(--line); border-radius: 1.1rem; }
-.game-name { color: #fff; font-size: 2rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.chevron { display: grid; place-items: center; width: 100%; background: transparent; color: var(--mint); }
+@media (hover: hover) { .chevron:hover { background: var(--deeper); color: #fff; } }
+.chevron svg { width: 2rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* Every card sits in the middle row, and slides from there by its offset. The spare padding keeps focus rings from being cut off. */
+.reel {
+  --gap: 0.75rem;
+  display: grid;
+  grid-template: repeat(3, 1fr) / minmax(0, 1fr);
+  gap: var(--gap);
+  margin: 0 -0.4rem;
+  padding: 0.4rem;
+  overflow: hidden;
+}
+.reel > * { grid-area: 2 / 1; display: grid; }
+.reel-sizer { visibility: hidden; }
+.reel label {
+  position: relative;
+  cursor: pointer;
+  transform: translateY(calc(var(--offset) * (100% + var(--gap))));
+  transition: transform 0.3s ease-out, opacity 0.3s;
+}
+/* Hidden only once it has faded out, but shown at once on the way in, so a quick arrow key doesn't skip it. */
+.reel .offstage { opacity: 0; visibility: hidden; transition: transform 0.3s ease-out, opacity 0.3s, visibility 0s 0.3s; }
+.reel input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.game { display: grid; align-content: center; gap: 0.3rem; padding: 0.9rem 1.25rem 1rem; border: 2px solid var(--line); border-radius: 1.1rem; transition: background 0.3s, border-color 0.3s; }
+.game-name { color: #fff; font-size: 1.75rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
 .game-players { color: var(--muted); font-size: 0.9375rem; }
-.games label:hover .game { border-color: var(--mint); }
-.games input:checked + .game { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
-.games input:checked + .game > span { color: inherit; }
-.games input:focus-visible + .game { outline: 3px solid #fff; outline-offset: 2px; }
+.reel label:hover .game { border-color: var(--mint); }
+.reel input:checked + .game { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.reel input:checked + .game > span { color: inherit; }
+.reel input:focus-visible + .game { outline: 3px solid #fff; outline-offset: 2px; }
 .card { display: grid; gap: 0.9rem; min-width: 0; }
 .card h2 { margin: 0; }
 .name-row { display: flex; gap: 0.75rem; align-items: center; }
@@ -158,12 +180,9 @@ input.code:not([type="radio"]) { font-weight: 800; font-size: 1.375rem; letter-s
 
 .invite { display: grid; justify-items: center; gap: 0.75rem; }
 .big-code { font-size: clamp(4.5rem, 22vw, 8rem); line-height: 0.9; letter-spacing: 0.06em; margin-right: -0.06em; color: var(--yellow); }
-.switcher h2 { margin-bottom: 0.6rem; }
-.switcher .hint { margin-top: 0.6rem; }
-.switcher-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
-.switcher-games button { border: 2px solid var(--line); background: transparent; color: #fff; }
-.switcher-games button:hover { border-color: var(--mint); }
-.switcher-games [aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.switcher { display: grid; gap: 0.5rem; }
+.switcher label { color: #fff; font-size: 1.25rem; font-weight: 800; }
+.switcher select { min-height: 3.25rem; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
 .now-playing { text-align: center; }
 .now-playing strong { display: block; font-size: 1.5rem; line-height: 1.2; }
 .columns { display: grid; gap: 2rem; }

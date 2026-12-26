@@ -57,13 +57,14 @@ test("the host switches the lobby to another game and everyone comes along", asy
   await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
   await ann!.tap("Start Group Think");
   await expect(bob!.page.getByLabel("What will most people say?")).toBeVisible();
-  await expect(ann!.button("Werewolf")).toHaveCount(0);
+  await expect(ann!.page.getByLabel("Game", { exact: true })).toHaveCount(0);
   await ann!.tap("End game");
   await ann!.tap("End it for everyone?");
 
-  await expect(ann!.button("Group Think")).toHaveAttribute("aria-pressed", "true");
-  await expect(bob!.button("Werewolf")).toHaveCount(0);
-  await ann!.tap("Werewolf");
+  const gameList = ann!.page.getByLabel("Game", { exact: true });
+  await expect(gameList).toHaveValue("group-think");
+  await expect(bob!.page.getByLabel("Game", { exact: true })).toHaveCount(0);
+  await gameList.selectOption("Werewolf");
   for (const p of everyone) {
     await expect(p.heading("Werewolf settings")).toBeVisible();
     await expect(p.heading("Players (4)")).toBeVisible();
@@ -74,12 +75,55 @@ test("the host switches the lobby to another game and everyone comes along", asy
   await ann!.tap("End game");
   await ann!.tap("End it for everyone?");
 
-  await ann!.tap("Sketchy Intel");
+  await gameList.selectOption("Sketchy Intel");
   await expect(dan!.heading("Sketchy Intel settings")).toBeVisible();
   await dan!.page.reload();
   await expect(dan!.heading("Sketchy Intel settings")).toBeVisible();
 
   // Switching back finds the settings as they were left.
-  await ann!.tap("Group Think");
+  await gameList.selectOption("Group Think");
   await expect(bob!.page.getByText("12", { exact: true })).toBeVisible();
+});
+
+test("the start page shows three games at a time and loops through them all", async ({ player }) => {
+  const ann = await player("Ann");
+  await ann.page.goto("/");
+  const picker = ann.page.getByRole("group", { name: "Pick a game" });
+  const cards = picker.getByRole("radio");
+  const middle = picker.getByRole("radio", { checked: true });
+  const createButton = ann.button(/^Create an? /);
+  const pageY = () => createButton.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(1)).toBeChecked();
+  await expect(createButton).toHaveText("Create a Group Think lobby");
+  await ann.expectToFit();
+  const before = await pageY();
+
+  // Down through every game and back to the first.
+  const seen = new Set<string>();
+  do {
+    seen.add(await createButton.innerText());
+    await ann.tap("Next game");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(1)).toBeChecked();
+    expect(await pageY(), "the form moves when the pick changes").toBeCloseTo(before, 0);
+  } while ((await createButton.innerText()) !== "Create a Group Think lobby" && seen.size < 50);
+  expect(seen.size).toBeGreaterThanOrEqual(5);
+
+  // Up goes past the first game to the last.
+  await ann.tap("Previous game");
+  await expect(createButton).not.toHaveText("Create a Group Think lobby");
+  await ann.tap("Next game");
+  await expect(createButton).toHaveText("Create a Group Think lobby");
+
+  // A card above or below can be picked directly, and the arrow keys work too.
+  await expect(cards).toHaveCount(3);
+  await cards.nth(2).click();
+  await expect(createButton).toHaveText("Create a Werewolf lobby");
+  await expect(middle).toBeFocused();
+  await ann.page.keyboard.press("ArrowDown");
+  await expect(createButton).toHaveText("Create a Sketchy Intel lobby");
+  await expect(middle).toBeFocused();
+  await ann.page.keyboard.press("ArrowUp");
+  await expect(createButton).toHaveText("Create a Werewolf lobby");
 });
