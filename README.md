@@ -48,7 +48,7 @@ npm install
 npm run dev        # http://localhost:8787
 npm test           # game rules and the lobby server
 npm run typecheck
-npm run test:e2e   # plays both games in a real browser
+npm run test:e2e   # plays every game in a real browser
 ```
 
 The browser tests need Chromium. Run `npx playwright install chromium` once to get it.
@@ -60,7 +60,7 @@ To play against yourself, use different browsers or a private window. Tabs in on
 GitHub runs every test on each pull request, and on pushes to `main` and `dev` (see `.github/workflows/tests.yml`). The check is called **All tests**. If a browser test fails, the run's page has a `browser-test-report` download with screenshots and a recording of each step.
 
 - `test/` covers the rules of each game and the lobby server.
-- `e2e/` opens the site as several players at once, on a phone and a desktop screen. They create and join lobbies, play each game to a winner, and refresh partway through.
+- `e2e/` opens the site as several players at once, on a phone and a desktop screen. They create and join lobbies, play each game from start to finish, and refresh partway through.
 
 Cloudflare deploys `main` whether or not the tests pass. To stop a failing change from getting there, add a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) for `main` that requires a pull request and the **All tests** check.
 
