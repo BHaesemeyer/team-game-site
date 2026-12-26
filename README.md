@@ -27,6 +27,18 @@ A few players are secretly werewolves. Each night they choose someone to attack,
 - Players who are out see every role. Anyone who joins mid-game watches until the next one.
 - The host also sets the number of werewolves, whether roles are shown when someone is out, and the timers.
 
+## Sketchy Intel
+
+Everyone starts a case file with a secret word and draws it. The files then move along: the next player guesses what the sketch shows, the one after draws that guess, and so on. At the end, each file is opened one step at a time to see where the message went wrong.
+
+- It needs at least 4 players. Everyone works on a different file each turn, so nobody sits out.
+- Each player chooses their word from three. The words are in `src/games/sketchy-intel-words.ts`.
+- A file goes through 4, 6 or 8 turns, as the host sets, but never comes back to someone who has already worked on it.
+- The drawing tools are a pen, a paint bucket, a dropper that picks up a color from the sketch, and an eraser. There are eight colors to hand and a picker for any other.
+- There are no points. A file counts as intact if its last guess matches the word. During the reveal, players can star other people's sketches, and the one with the most stars is the top sketch.
+- If someone drops out, their turn is skipped and the file carries on. The host can also move on without the rest. Anyone who joins mid-game watches until the next one.
+- The host can set a time limit for drawing and for guessing. When it runs out, whatever is on the page is sent.
+
 ## Run it locally
 
 Needs Node 22 or later.
@@ -83,6 +95,10 @@ The `dev` branch deploys to a separate test copy at `dev-team-game-site.<your-su
 | `src/games/group-think-prompts.ts` | The prompts. Add or remove lines freely. |
 | `src/games/werewolf.ts` | The rules of Werewolf |
 | `public/werewolf-roles.js` | How many of each role a group gets |
+| `src/games/sketchy-intel.ts` | The rules of Sketchy Intel |
+| `src/games/sketchy-intel-words.ts` | The words to draw. Add or remove lines freely, but keep at least 90. |
+| `public/sketch.js` | How a sketch is stored and checked |
+| `public/sketch-raster.js` | Paints a sketch, including the paint bucket, the same way on every screen |
 | `src/games/index.ts` | Which rules each game id uses |
 | `src/games/types.ts` | What a game has to provide to run in a lobby |
 | `public/games.js` | The games on the start page: id, name and description |

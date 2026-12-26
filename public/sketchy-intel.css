@@ -1,0 +1,57 @@
+/* This game turns the page from the site's green to plum, with cream paper on top. */
+body:has(.sketchy) {
+  --deep: #43202f;
+  --deeper: #2c121d;
+  --line: #7d4d5f;
+  --mint: #f7e6d6;
+  --muted: #d9b3b6;
+}
+.sketchy { --paper: #fffaf0; }
+
+.words { display: grid; gap: 0.75rem; }
+.word { padding: 1rem 1.25rem; background: var(--paper); color: var(--ink); font-size: 1.375rem; text-align: left; }
+.word:hover { background: #fff; }
+.word[aria-pressed="true"] { background: var(--yellow); }
+
+/* Sketches */
+.sketch { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 0.9rem; background: var(--paper); }
+/* Without this, a finger on the page scrolls instead of drawing. */
+.pad { position: relative; overflow: hidden; border-radius: 0.9rem; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.pad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pad path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.easel { display: grid; gap: 0.6rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.3rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.swatches label { position: relative; cursor: pointer; }
+.swatches input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.swatches span { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 3px solid var(--line); border-radius: 50%; }
+.swatches input:checked + span { border-color: #fff; box-shadow: 0 0 0 3px var(--yellow); }
+.swatches input:focus-visible + span { outline: 3px solid #fff; outline-offset: 4px; }
+.kit span { width: 2.6rem; height: 2.6rem; border-radius: 0.75rem; background: var(--deeper); color: #fff; }
+.kit svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kit input:checked + span { border-color: var(--yellow); background: var(--yellow); color: var(--ink); box-shadow: none; }
+.swatches .any-color input { width: 100%; height: 100%; min-height: 0; padding: 0; }
+.any-color span { background: conic-gradient(#e33, #ec3, #3b5, #3bd, #54d, #d3a, #e33); }
+.any-color i { width: 0.9rem; height: 0.9rem; border: 2px solid #fff; border-radius: 50%; }
+.any-color.chosen span { border-color: #fff; box-shadow: 0 0 0 3px var(--yellow); }
+.nibs span { background: var(--paper); }
+.nibs i { border-radius: 50%; background: var(--ink); }
+
+/* Opening the files */
+.trail { display: grid; gap: 1.5rem; }
+.trail li { position: relative; display: grid; gap: 0.5rem; max-width: 32rem; animation: file-in 0.35s ease-out backwards; }
+.trail li:nth-child(even) { justify-self: end; width: 100%; }
+.guess { padding: 1rem 1.25rem; border-radius: 0.9rem; background: var(--mint); color: var(--ink); font-size: clamp(1.5rem, 6vw, 2.25rem); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+.star { position: absolute; right: 0.6rem; bottom: 0.6rem; padding: 0.25rem 0.9rem; background: var(--deep); color: #fff; font-size: 1.125rem; }
+.star[aria-pressed="true"] { background: var(--yellow); color: var(--ink); }
+.star:disabled { opacity: 0.75; }
+.stamp { justify-self: center; padding: 0.3rem 1.2rem; border: 4px solid currentColor; border-radius: 0.5rem; color: var(--coral); font-size: 2rem; font-weight: 800; transform: rotate(-4deg); animation: pop 0.3s ease-out backwards; }
+.stamp.intact { color: #9be3c4; }
+.next-bar { position: sticky; bottom: 0; padding: 0.75rem 0; background: var(--deep); }
+@keyframes file-in { from { opacity: 0; transform: translateY(1.5rem); } }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.gallery figure { margin: 0; }
+.gallery figcaption { margin-top: 0.4rem; }
+.outcomes { display: grid; gap: 0.6rem; }
+.outcomes li { display: flex; align-items: center; gap: 0.6rem; overflow-wrap: anywhere; }
