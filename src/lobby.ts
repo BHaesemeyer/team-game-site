@@ -5,7 +5,8 @@ import type { GameContext } from "./games/types";
 
 const MAX_PLAYERS = 30;
 const MAX_NAME_LENGTH = 16;
-const MAX_MESSAGE_LENGTH = 2000;
+/** Room for a sketch (see MAX_SKETCH_LENGTH in public/sketch.js) and what goes with it. */
+const MAX_MESSAGE_LENGTH = 13_000;
 /** How long a dropped player still counts as here, to cover a refresh or a locked phone. */
 const DISCONNECT_GRACE_MS = 20_000;
 /** An empty lobby is deleted after this long. */
