@@ -128,20 +128,26 @@ it("shows the stats only to someone with the password", async () => {
   expect((await call("/stats", signIn("wrong"))).status).toBe(401);
   await ensureTables(env.DB);
   const day = 86_400_000;
-  const at = Date.now() - 80 * day;
-  // Old enough to be the only games that the 90-day view adds to the others.
+  // 1 AM UTC, long enough ago that no other test's games are on the same day.
+  const at = (Math.floor(Date.now() / day) - 80) * day + 3_600_000;
   await env.DB.batch([
     env.DB.prepare("INSERT INTO lobbies VALUES (?, 'x', 14, 1, 0, 1)").bind(at),
     env.DB.prepare("INSERT INTO games VALUES (?, 'x', 'echo-chamber', 14, 'finished', ?, 1)").bind(at, at + 25 * 60_000),
-    env.DB.prepare("INSERT INTO plays VALUES (?, 'echo-chamber', ?)").bind(at, MINE),
-    env.DB.prepare("INSERT INTO plays VALUES (?, 'echo-chamber', ?)").bind(at + day, MINE),
+    env.DB.prepare("INSERT INTO games VALUES (?, 'x', 'echo-chamber', 14, 'stopped', ?, 1)").bind(at + 7_200_001, at + 7_300_000),
+    ...[at, at + 7_200_001, at + day].map((time) =>
+      env.DB.prepare("INSERT INTO plays VALUES (?, 'echo-chamber', ?)").bind(time, "returns")),
+    ...[at, at + 7_200_001].map((time) =>
+      env.DB.prepare("INSERT INTO plays VALUES (?, 'echo-chamber', ?)").bind(time, "once")),
   ]);
   const page = await call("/stats?days=90", signIn("test key"));
   expect(page.status).toBe(200);
   expect(page.headers.get("Cache-Control")).toBe("no-store");
   const html = await page.text();
-  expect(html).toContain('12+ players: 1 game"');
-  expect(html).toContain('Echo Chamber</th><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>14</td><td>25 min</td>');
+  expect(html).toContain('12+ players: 2 games"');
+  expect(html).toContain('Echo Chamber</th><td>2</td><td>1</td><td>1</td><td>0</td><td>2</td><td>14</td><td>25 min</td>');
+  // Both games are on one line for that day.
+  expect(html).toContain("</th><td>2</td><td>1</td><td>2</td><td>1</td></tr>");
+  expect(html).toContain("<small>1 played on 2 or more days</small>");
   expect(html).not.toMatch(/NaN|undefined|null/);
 });
 

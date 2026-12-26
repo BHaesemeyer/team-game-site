@@ -60,7 +60,8 @@ async function loadStats(db: D1Database, days: number, offset: number): Promise<
   await ensureTables(db);
   const today = Math.floor((Date.now() + offset) / DAY_MS);
   const since = (today - days + 1) * DAY_MS - offset;
-  const dayOf = (column: string) => `(${column} + ?2) / ${DAY_MS}`;
+  // D1 passes every number as a decimal, so without the cast each moment would be its own day.
+  const dayOf = (column: string) => `CAST((${column} + ?2) / ${DAY_MS} AS INTEGER)`;
   const query = (sql: string) => db.prepare(sql).bind(since, offset);
   const [lobbies, games, byDay, byGame, total] = await db.batch<any>([
     query(`SELECT ${dayOf("opened_at")} AS day, count(*) AS lobbies, sum(players > 1) AS met,
