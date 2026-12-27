@@ -38,8 +38,8 @@ const ROLES = {
   },
   cupid: {
     icon: "💘", name: "Cupid",
-    gist: "Links two lovers on the first night. If one dies, so does the other.",
-    about: "On the first night, you link two players as lovers. If one dies, the other dies of heartbreak. After that, help the village.",
+    gist: "Links two players on the first night. If one dies, so does the other.",
+    about: "On the first night, you link two players. If one dies, so does the other. After that, help the village.",
   },
   tanner: {
     icon: "🤡", name: "Tanner",
@@ -247,7 +247,7 @@ function Matchmaking({ game, seats, me, isHost, nameOf, turn, clockOffset }) {
   return html`
     <main class="stage night">
       <p class="round">Night ${game.round}</p>
-      <h1 class="prompt">Who falls in love?</h1>
+      <h1 class="prompt">Whose fates will you link?</h1>
       <${Timer} secondsLeft=${secondsLeft} />
       <p>Pick two players. You can pick yourself. If one dies, so does the other.</p>
       <${Village} seats=${seats} me=${me} selected=${picked} selectable=${(s) => s.alive} onSelect=${toggle} />
@@ -411,7 +411,7 @@ function LastShot({ game, seats, me, isHost, nameOf, roleOf, turn, clockOffset }
 
 function InLove({ game, nameOf }) {
   return game.lover && html`
-    <p class="love">💘 You're in love with <strong>${nameOf(game.lover)}</strong>. If one of you dies, so does the other.</p>
+    <p class="love">🔗 Your fate is linked to <strong>${nameOf(game.lover)}</strong>. If one of you dies, so does the other.</p>
   `;
 }
 
@@ -421,7 +421,7 @@ function Fates({ deaths, me, nameOf, roleOf, skip }) {
     const role = roleOf(d.id);
     const you = d.id === me;
     const was = role && `${you ? "You were" : d.heartbroken ? "They were" : `${nameOf(d.id)} was`} ${aRole(role)}.`;
-    return [d.heartbroken && `${you ? "You" : nameOf(d.id)} died of heartbreak.`, was].filter(Boolean).join(" ");
+    return [d.heartbroken && `${you ? "You" : nameOf(d.id)} went too, because of Cupid's link.`, was].filter(Boolean).join(" ");
   }).filter(Boolean);
   return lines.map((line) => html`<p key=${line} class="verdict">${line}</p>`);
 }
@@ -527,7 +527,7 @@ function GameOver({ game, seats, me, isHost, nameOf, roleOf, send }) {
     village: ["The village wins!", "Every werewolf is out."],
     werewolves: ["The werewolves win!", "There weren't enough villagers left to stop them."],
     tanner: ["The tanner wins!", "The village voted out the one player who wanted to go."],
-    lovers: ["The lovers win!", "A werewolf and a villager, and nobody left to come between them."],
+    lovers: ["The linked pair wins!", "A werewolf and a villager with one fate, and nobody else left."],
   }[game.winner];
 
   return html`
@@ -546,7 +546,7 @@ function GameOver({ game, seats, me, isHost, nameOf, roleOf, send }) {
       <section>
         <h2>Who was who</h2>
         <${Village} seats=${[...seats].sort((a, b) => (b.role === "werewolf") - (a.role === "werewolf"))} me=${me} showMine
-          note=${(s) => (game.lovers.includes(s.id) ? "In love" : "")} />
+          note=${(s) => (game.lovers.includes(s.id) ? "Linked" : "")} />
       </section>
     </main>
   `;

@@ -19,7 +19,7 @@ A few players are secretly werewolves. Each night they choose someone to attack,
 - **Seer**: checks one player a night. **Doctor**: guards one a night, but not the same one twice in a row.
 - **Hunter**: when they go out, by day or night, they take one player with them.
 - **Witch**: one potion saves the werewolves' victim, and one takes someone out. Each works once a game.
-- **Cupid**: links two lovers on the first night. If one dies, so does the other. A werewolf and a villager in love win together if they are the last two left.
+- **Cupid**: links two players on the first night. If one dies, so does the other. A linked werewolf and villager win together if they are the last two left.
 - **Tanner**: on nobody's side. Being voted out ends the game, and they win alone.
 - **Masons**: two or more villagers who know each other from the start.
 - Everyone taps something at night, so nobody can tell who has a secret role.
